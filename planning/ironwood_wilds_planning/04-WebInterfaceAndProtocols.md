@@ -59,6 +59,7 @@
 
 Clients **never** receive raw `WorldState`. `ObservationProjector` is a pure function `(WorldView, HouseholdId) -> HouseholdObservation`:
 - **Strict Fog of Unmaterialised / Unscouted Space:** Unexplored regions and unscouted lairs are omitted entirely, preventing map-hack bots.
+- **The fog rule ([Mechanics §2.1](IronwoodWildsMechanics.md#21-the-fog-rule-new)):** no seed, stream output, hidden field or precomputed outcome is ever readable before the game reveals it. Precomputed expedition outcomes are released beat by beat on the logical clock; "unscouted" and "does not exist" return the same error; IDs carry no seed-derived information.
 - **Atmospheric Fogged Rumors:** Major milestones in other Households project onto the public Chronicle as **partially fogged rumors**—e.g., *"A party from the western fens did not return from Split-King Barrow"*, or *"Heavy bloomery smoke rises somewhere along the northern crags."* Players feel a living, inhabited continent without exposing neighbor coordinates or enabling griefing.
 
 ---

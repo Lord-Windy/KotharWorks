@@ -27,6 +27,17 @@ A persistent, online, text-based colonisation simulation played over `POST /api/
 | **P9** | **Shared Ships, Separate Holds** **[NEW]** | The only cooperation between players is contributing to shared **Yard** builds. Contributions are one-way and never transfer goods between Households. |
 | **P10** | **Set It and Watch It** **[NEW]** | Expeditions are **zero-control** once they leave: you choose the party, the objectives and the doctrine, then read what happened. |
 
+### 2.1 The fog rule [NEW]
+Everything in a world derives from `WorldSeed` streams, and a lot is decided ahead of time (expedition outcomes at departure, channel states per week, raid rolls per heartbeat). P7 means a bot sees exactly what a human sees, so the rule is:
+
+**No seed, stream output, hidden field or precomputed outcome is ever readable through the API before the game reveals it.** In particular:
+- **Never serialised:** `WorldSeed`, stream state, `trueArchetype` ([§11.3](#113-the-city-new)), future channel states, future raid rolls, Myth Flag internals beyond what is published at Chronicle start.
+- **Revealed on the clock:** an expedition's outcome is computed at departure, but its Chronicle is released **beat by beat as logical time reaches each beat**. The API shows the *planned* return, never the computed one. A party that will retreat on beat 2 looks exactly like one that won't, until beat 2.
+- **No existence oracles:** a target the House hasn't scouted and a target that doesn't exist return the **same** error. IDs carry no seed-derived information, and no error, timing or ordering difference leaks hidden state.
+- **Rules are public, rolls are not:** pure functions of public inputs (season from the clock, plumage and den occupancy from `(clock, band, species)`) are published in the rules catalog for bots to plan against. Anything that draws on a stream stays hidden until revealed in play.
+
+The engineering home of this rule is the projection layer ([Web §3](04-WebInterfaceAndProtocols.md#3-fog-of-war--rumor-projections)).
+
 ## 3. Gameplay Loops
 
 ![Interlocking Gameplay Loops & Asymmetric Risk](diagrams/04-gameplay-loops-and-risk.svg)
@@ -135,6 +146,56 @@ Doing well should matter beyond one season.
 - **Solo building is a multi-Chronicle goal.** A slipway kit costs more Renown than a single good season earns, and it crowds the rest of the hold. A House saves up, then spends a lean year building alone.
 - **Carried over:** House name, heraldry, saved Doctrine blueprints, Hall of Chronicles records and epitaphs, **banked and lifetime Renown**, the **Fleet List** ([§10.3](#103-solo-builds-challenge)), and the **House ship** with its fittings ([§10.7](#107-the-house-ship-stretch-new)).
 - **Never carried over:** characters, skills, goods, buildings, beasts, Tech, unused Outfit items.
+
+### 4.4 Worlds, Houses & what is shared [NEW]
+> **Decided (2026-11-30).**
+
+- **One world per Chronicle, for now.** A world is **one stretch of coast**: one continent stretch, one river graph, one City quarter, one Yard. **Every player's House is in it**: a world has as many Houses as it has players.
+- **Later: several worlds per Chronicle.** When one world gets too big, a Chronicle runs several, each its own stretch of coast with its own seed. *Stretch:* a House chooses its stretch at Thaw, and can spend Renown to sail for a **harder stretch** (higher band multipliers, a more brazen Rival) where rewards are better.
+- **Every Hold is at the main Landing [NEW].** Each House's Hold sits at the same Landing node, in its own instance, like a claimed Site. No House is closer to the interior than another, travel distances are the same for everyone, and bots compare fairly. *Stretch:* several Landings along the coast, with a House choosing where to raise its Hold.
+- **One shared map, private knowledge.** Every House looks at the same map, but each House's copy only shows what **it** has scouted. When it scouts something another House found first, it appears tagged *discovered by House X* ([§11.5](#115-first-discovery-credit-changed)).
+- **Shared things are found, not used up.** Where Houses meet (a grove, a den, a Site), each House works it in **its own instance**. A thousand Houses can stake the same heart-ironwood stand and none of them affects the others. Scarcity is in **finding** things and **reaching** them, never in competing for them (P5, P9).
+
+| Noun | Shared or per House | Finite? |
+| :--- | :--- | :--- |
+| Coast stretch, continent, river graph, Landing | **Shared** (one per world) | Fixed by the seed |
+| Channel states | **Shared** (world heartbeat) | — |
+| Map **knowledge** (what has been scouted) | **Per House** | — |
+| Discovery credit | **Shared**, public: the first House to reveal it | One per Site or building |
+| Wilds Sites (groves, dens, outpost ground): **existence and location** | **Shared** | Fixed by the seed; heart-ironwood stands ≤2 |
+| Wilds Sites: **claiming and working** | **Per House instance** | **Unlimited**: any number of Houses can claim the same Site |
+| Expedition delves (Wilds and City) | **Per delve instance** | Unlimited |
+| Wild beasts (den occupancy) | Shared *rule* `(clock, band, species)`; each hunt is instanced | Unlimited per House |
+| City quarter: street plan, buildings, `trueArchetype`, salvage tables | **Shared** | Fixed by the seed |
+| City alert residue, scout labels | **Per House** | — |
+| Hold | **Per House instance**, all at the main Landing | Unlimited |
+| Outposts, outpost Notice, pens, stock, roster | **Per House** | — |
+| Yard hulls | **Shared** (one open hull per class) | Unlimited sequence |
+| Yard contributions | Recorded **per House**, irrevocable | — |
+| Convoy heartbeat, rate table, Urgent Requisitions | **Shared** | — |
+| Favor, Renown | **Per House** | — |
+| Myth Flags, Rival posture | **Shared** (per world) | — |
+| Raids | **Per House** (scaled by the House's own profile) | — |
+| Chronicle Wire, Hall of Chronicles | **Shared**, public | — |
+| Fleet List, House ship, banked Renown | **Per House**, persistent across Chronicles | — |
+
+**Joining late and leaving.** *(Parked in detail: if a new Chronicle later starts every week, late joining mostly goes away. See [§13](#13-open-mechanical-questions).)*
+- **A House that joins late starts at Thaw-state**, whenever it arrives: charter tents, its Outfit, a fresh roster. It plays the calendar that is left, so keel cutoffs it has already missed stay missed, and its goal is simply as much Renown as it can earn in the time remaining.
+- **A House that stops playing just stops.** Its Yard contributions stay in the hulls (they were irrevocable anyway) and its claimed Sites were instances only it could see, so nothing has to be released or cleaned up. It stays on the Chronicle's scoreboard with whatever it earned.
+
+### 4.5 The Hall of Chronicles (scoreboard) [NEW]
+> **Decided (2026-11-30).** Placement categories beyond the main ranking are placeholders.
+
+- **The main ranking is Renown earned this Chronicle** (not banked Renown, not lifetime Renown), so a veteran House's savings don't count toward this year's place. The flat homecoming bonus is in every House's total, so it never changes the order.
+- **Category boards**, each with its own leader:
+  - **Ships:** hulls launched alone, and Yard shares by weight.
+  - **Timber:** ironwood felled, by grade (heart ironwood separately).
+  - **Favor:** total Supply Favor delivered.
+  - **Beasts:** the **finest beast** (highest-grade beast shipped home live) and the **most formidable** (largest or strongest beast taken, live or killed, mossbacks above all).
+  - **Delving:** deepest City objective completed.
+  - **Discovery:** Sites and buildings first discovered.
+- **Live and archived.** The scoreboard is public and updates during the Chronicle (from the same events the Chronicle Wire publishes, so it reveals nothing the wire doesn't). At the Night it is frozen into the Hall of Chronicles, per Chronicle and per world.
+- **Phase 2 fitness function:** a GA's fitness is the same number as the main ranking, **Renown earned in one Chronicle** from a zero-Renown, base-hold start ([§4.3](#43-renown--the-outfit-new)).
 
 ---
 
@@ -257,7 +318,7 @@ Ironwood is common across the forest; size and quality rise with depth.
 | :--- | :---: | :---: | :--- | :--- |
 | **Young ironwood** | 0–1 | Lv. 10 | Plentiful | Tier II–III construction, boats, repairs. |
 | **Old-growth ironwood** | 2–3 | Lv. 35 | Common at depth | Tier IV builds; **galleys and cogs**. |
-| **Heart ironwood** | 4 | Lv. 60 | **≤2 stands per continent** | **Carrack** mainmasts (keels are old-growth, [§10.1](#101-bill-of-materials)); top Convoy multiplier; sighting one posts a public rumour. |
+| **Heart ironwood** | 4 | Lv. 60 | **≤2 stands per continent**: hard to *find*, but once a House has scouted a stand it can fell there without limit (claims are per House, [§4.4](#44-worlds-houses--what-is-shared-new)) | **Carrack** mainmasts (keels are old-growth, [§10.1](#101-bill-of-materials)); top Convoy multiplier; sighting one posts a public rumour. |
 
 Ordinary softwoods (ash, hemlock, grey-pine) remain for early fuel and timber. Ironwood dulls tools: each batch costs extra tool durability, reduced by tool tier.
 
@@ -288,8 +349,41 @@ The beasts are warm-blooded, so there are no cold/warm activity windows. Instead
 - *Subdue* uses a non-lethal hunt objective. A capture that fails can turn into a lethal fight.
 - *Transport* needs cage capacity (boat or shellback).
 - *Pens* are Hold buildings with a size class. A mossback needs a Tier IV pen.
-- *Imprinting* only works on hatchlings (eggs from wild clutches or from breeding).
+- *Imprinting* only works on hatchlings (eggs from wild clutches or from breeding). Growth, breeding and training times: [§8.4](#84-beast-timelines-new).
 - **P3 applies:** a neglected pen **stops producing** and growth pauses. Animals never starve or die from neglect.
+
+### 8.4 Beast timelines [NEW]
+> **Principle decided (2026-11-30):** beasts can't go home, so every Chronicle breeds from scratch. Beasts grow fast: **a clutch hatched at Thaw is a working beast by the Chronicle's halfway point.** Beasts can die, and they need training. All numbers below are **placeholders**.
+
+**Timings are shares of the Day**, like seasons ([§4.1](#41-the-wilds-year-new)), so they scale with Chronicle length. The "at 4 weeks" column is a guide.
+
+**Life stages:** `EGG → HATCHLING → JUVENILE → ADULT`. Growth runs on the logical clock and pauses while the pen is neglected (P3). Imprinting happens at hatching; the hatchling imprints on the character who tends the hatch.
+
+| Species | Incubation | Hatch → adult | Training to be useful | Clutch at Thaw is useful from |
+| :--- | :--- | :--- | :--- | :--- |
+| **Teg** | 3% (~1 day), by the hearth | 20% (~5.5 days) | **Companion** training, ~5% of a handler's work | **~30%** (mid-Spring) |
+| **Fen-skink, slateback** | 5% (~1.5 days), by the hearth | 25% (~7 days) | None: livestock | ~30% (laying, and plucking once the moult starts) |
+| **Strider, shellback** | 8% (~2 days), **Hatchery** | 30% (~8.5 days) | **Mount / pack** training, ~8% | **~50%** (mid-Summer) |
+| **Mossback** | 10% (~3 days), **Hatchery** | Never adult within a Chronicle | Can't be trained | Never a mount. A **live export** and a trophy. |
+
+**Eggs or adults.** The two ways to get a beast trade time for risk:
+- **Eggs** (a `TAKE_CLUTCH` objective, breeding, or the Outfit's teg clutch) are cheap and safe to move but slow. **Companions only come from eggs**: a teg has to imprint.
+- **Adults** (a `CAPTURE` objective) are fast but need a riskier expedition and cage capacity to bring home. A captured adult needs a `TAME` action (Husbandry; longer for bigger species) and can then be trained as a mount, pack beast or livestock, never as a companion.
+
+**Training.** A Husbandry action, usually run as a repeat order by a handler. Progress builds per batch, and the beast is *trained* for its role (companion, mount, pack) once progress reaches a threshold. An untrained beast can be penned, plucked and shipped, but it won't join a party or carry a load. *(Further tiers, e.g. "seasoned" from surviving expeditions, are TBD.)*
+
+**Death.** Beasts that go on expeditions have Health like characters: **Health 0 = dead for the Chronicle**, and a fallen companion gets a line on the House's Memorial Roll. At the Hold and at outposts beasts **never die**: raids make them **escape** (counted as stock lost, [§12.4](#124-hard-rule-goods-and-walls-never-lives)), and neglect only pauses them (P3).
+
+**Breeding.**
+- Two **adults** of the same species in a pen of the right size class produce **one clutch per ~10% of the Day** (~3 days), during the **breeding window, Thaw to the end of Summer**. Nothing breeds in Autumn or the Dusk.
+- Clutch size is seeded per species (e.g. teg 3–5, skink 6–10, strider 1–2).
+- **Grade (proposal):** every beast has a **grade** (size and plumage quality, 1–5). Wild beasts draw it by band, so deeper is better (P8). A bred beast's grade lands around its parents' average, with a seeded chance of one better. So capturing one fine specimen and breeding from it is how a House gets the **finest beast** on the scoreboard ([§4.5](#45-the-hall-of-chronicles-scoreboard-new)). In practice that's one generation per Chronicle (two for tegs, if bred early).
+- **Hatchery timing is open:** if the Tier III Hatchery can't be built by ~20% of the Day, strider and shellback eggs miss the halfway target. See [§13](#13-open-mechanical-questions) Q15.
+- Late clutches (Summer) won't be useful to the House before the Dusk. They are for **live export** and the scoreboard.
+
+**Plucking.** Not once per Chronicle: during the **moult** (late Spring to the end of Summer, ~30% of the Day) each penned adult can be plucked **once every ~5% of the Day** (~1.4 days), so roughly 5–6 plucks per beast per Chronicle. The yield scales with grade. Outside the moult, there is no plucking.
+
+**At the Night.** Beasts never carry over. A House can stage live beasts on any Convoy, the last one included ([§10.4](#104-consignments-the-convoy)), which turns the year's breeding into Favor and scoreboard standing. Beasts still penned at Night-eve are **turned loose**, not lost to the Night.
 
 ---
 
@@ -336,6 +430,8 @@ Every hull class has a **Bill of Materials** (BoM) made of **lines**:
 
 Crew value scales with relevant skills, so trained marines are worth more than fresh recruits. **Arbitrage guard:** the value of an untrained recruit berthed as crew must stay below the recruit's Favor cost.
 
+**Crew is free by the Dusk, on purpose [NEW].** Everyone goes home on the last Convoy anyway, so crewing a hull that launches in the Dusk costs a House nothing it wasn't going to lose. That's intended: *the last galley out, crewed by everyone who could hold an oar.* Characters who sail as crew leave the roster as `SAILED`, so they don't count against the homecoming bonus ([§4.2](#42-the-dusk--the-night-new)).
+
 **Slip time [NEW].** A hull launches at `max(every line filled + fitting-out, keel laid + minimum slip time)`.
 - **The keel is laid when the Keel line is filled** **[CHANGED]**, not when a hull is opened or declared. Opening a Yard hull or declaring a solo build is free and starts no clock, so "keel down in time" is a **gathering race** for old-growth, not a button pressed at tick zero.
 - **Keel cutoff:** a Keel line can only be completed while `keel laid + minimum slip time ≤ last Convoy`. After its class's cutoff, a hull's Keel line takes no more contributions, and that hull can't launch this Chronicle. In the Dusk no keel of any class can be laid.
@@ -359,7 +455,8 @@ Crew value scales with relevant skills, so trained marines are worth more than f
   - *Proposal:* until its keel is laid, a declared solo hull can be struck from the ways to free them; goods already committed to it are lost.
 - **Deadline:** the hull must launch before **the Night**, so its keel must be laid by its class's cutoff ([§10.1](#101-bill-of-materials)). An unlaunched solo hull at the Night is a failure.
 - **Crew on failure (proposal):** characters berthed on a failed solo hull return to the roster. Only materials are forfeit.
-- **The Fleet List [NEW]:** every hull a House launches alone goes on its permanent **Fleet List**: hull name (from the constrained name builder, [§11.5](#115-first-discovery-naming-new)), class, Chronicle and muster roll. It carries across Chronicles and shows on the House's public page.
+- **The Fleet List [NEW]:** every hull a House launches alone goes on its permanent **Fleet List**: hull name (generated, [below](#hull-names)), class, Chronicle and muster roll. It carries across Chronicles and shows on the House's public page.
+- <a id="hull-names"></a>**Hull names [NEW]** are **generated**, for Yard and solo hulls alike: drawn at launch from `stream("hull-name", …)` using the naming register ([flavour §1](IronwoodWildsFlavour.md#1-tone--era)), with no player choice and no free text. In the fiction, the House's own people named her, and the Chronicle says so (*"her crew call her the Grey Heron"*).
   - *Stretch:* later Chronicles' war dispatches mention Fleet List ships by name (*"the Grey Heron, built alone by House Ashford, took a Rival cog off the Narrows"*). This is deterministic prose from `stream("dispatch", …)`, with no mechanical effect.
 
 ### 10.4 Consignments (the Convoy)
@@ -410,13 +507,13 @@ All expedition sites are **instanced per delve**: no kill-stealing, no griefing.
    - *Target Focus:* `Pin Alpha` / `Cull Weakest` / `Guard Backline`.
    - *Poultice Threshold:* e.g. `apply at HP < 50%`.
    - *Hunt Intent:* `KILL` / `CAPTURE` / `CAPTURE_ELSE_KILL`.
-4. **Resolution:** `MARCH_OUT (river legs) → BEATS → SALVAGE → MARCH_HOME` resolves deterministically from `(Party, Loadout, Objectives, Doctrine, SeededSite, channel states at departure)` and emits a turn-by-turn **Expedition Chronicle**.
+4. **Resolution:** `MARCH_OUT (river legs) → BEATS → SALVAGE → MARCH_HOME` resolves deterministically from `(Party, Loadout, Objectives, Doctrine, SeededSite, channel states at departure)` and emits a turn-by-turn **Expedition Chronicle**. The outcome is fixed at departure but **released beat by beat** as logical time reaches each beat ([fog rule](#21-the-fog-rule-new)).
 5. **Diminishing returns by design:** each objective consumes beats, and risk accumulates per beat. **The first objective is likely; each further one is progressively less likely.**
 
 ### 11.2 Wilds site types
 | Type | Opponent | Objectives | Reward |
 | :--- | :--- | :--- | :--- |
-| **Unscouted ground** | Terrain, chance encounters | `SCOUT(area)` | Reveals Sites and current channel states; [first-discovery naming](#115-first-discovery-naming-new). |
+| **Unscouted ground** | Terrain, chance encounters | `SCOUT(area)` | Reveals Sites and current channel states; [first-discovery credit](#115-first-discovery-credit-changed). |
 | **Hunting grounds / dens** | Beasts | `HUNT`, `CAPTURE`, `TAKE_CLUTCH` | Hides, down, meat, live captures, eggs. |
 | **Rival outposts / deserter camps** | Human NPCs | `RAID_STORES`, `SPY` | Arms, stores, intelligence (Rival raid plans). |
 | **Deep groves** | Beasts + terrain | `CLAIM_SITE` **[CHANGED]** (was `CLAIM_FELLING_SITE`) | A claimed old-growth or heart-ironwood grove, ready for a felling camp ([§12.5](#125-outposts-new)). |
@@ -456,12 +553,13 @@ All expedition sites are **instanced per delve**: no kill-stealing, no griefing.
 - **No free-form player notes.** The map holds only scout labels and discovery names.
 - **Rival traces [NEW].** The Rival delves the City too, but is never met there and leaves **no bodies** (tidy-up rule). A scout report may list Rival traces among a building's observable features: a half-scrubbed chalk mark in a Rival hand, a scrap of Rival-cut feathered cloak somewhere the Stewards haven't reached yet. Rival **labels** for City buildings reach the Chronicle as rumours, like other Houses' labels. Traces are drawn from `stream("rival-trace", …)` and have **no mechanical effect**.
 
-### 11.5 First-discovery naming [NEW]
-- The **first House to discover** a City building or a Wilds Site (grove, den, river reach, crag, City landmark) earns **naming rights** over it.
+### 11.5 First-discovery credit **[CHANGED]**
+*(Was first-discovery naming. Naming rights are now a stretch goal, below.)*
+- The **first House to discover** a City building or a Wilds Site (grove, den, river reach, crag, City landmark) gets the **discovery credit**.
 - **First** is decided by commit order of the revealing event in `command_wal`: deterministic, with no ties.
-- The House names it with a `nameDiscovery` command within a window (e.g. 1 game-day). Otherwise the procgen default name stands.
-- The chosen name becomes the **public name for every House** and is announced on the Chronicle (`DISCOVERY · House Ashford names it the Hall of Round Altars`). Each House's own scout labels still show beneath it, so a building can be publicly *the Ramp Fortress* while another House's scout has it down as *a granary*.
-- **Moderation (proposal):** to keep P6's zero-moderation promise, names are built from a **constrained name builder**: procgen-offered roots, descriptive and topographic suffixes, and optionally the discovering character's or House's name (*Pell's Ramp Fortress*, *Ashford Reach*). No free text.
+- The place keeps its **procgen default name** for everyone. The credit is announced on the Chronicle (`DISCOVERY · House Ashford finds the Drowned Reach`), counts toward the Discovery board ([§4.5](#45-the-hall-of-chronicles-scoreboard-new)), and is shown on every House's map as ***discovered by House Ashford*** once that House has scouted it too ([§4.4](#44-worlds-houses--what-is-shared-new)).
+- Each House's own scout labels still show beneath the name, so a building can be publicly *the Ramp Fortress* while another House's scout has it down as *a granary*.
+- **Naming rights (stretch):** the discoverer names the place with a `nameDiscovery` command within a window, and the name becomes public. It only ships with a **constrained name builder** (procgen-offered roots, descriptive and topographic suffixes, optionally the discovering character's or House's name: *Pell's Ramp Fortress*, *Ashford Reach*) and **no free text**, so P6 stays zero-moderation and nobody can put a slur on the map.
 
 ---
 
@@ -476,7 +574,7 @@ All expedition sites are **instanced per delve**: no kill-stealing, no griefing.
 3. **Hall & Cellar [CHANGED]** (was Keep & Vault): Charter Tents → Timber Hall → Ironwood Longhall, plus the Vaulted Cellar. A **100% raid-immune stockpile floor** (`vaultProtectedCap`) and sanctuary for non-combatants. A House ship's hold counts as this ring from day one ([§10.7](#107-the-house-ship-stretch-new)).
 
 ### 12.2 Awareness & foreshadowing
-- Raid frequency and severity scale mainly with **your own Household's profile** (forges lit, shipments, ironwood felled, ship contributions, Tech tier) plus a mild regional factor, so newcomers get probes, not warbands.
+- Raid frequency and severity scale mainly with **your own Household's profile** (forges lit, shipments, ironwood felled, ship contributions, Tech tier) so newcomers get probes, not warbands. *(A regional factor returns only if Holds ever spread along the coast, [§4.4](#44-worlds-houses--what-is-shared-new).)*
 - Watchtowers and rumours warn ahead of impact (e.g. *2 hours*).
 - **Hold Defense Doctrine** assigns each character a raid role in advance, plus wall fallback thresholds.
 
@@ -496,7 +594,7 @@ Raids **never kill characters**, beast raids included, at the Hold and at outpos
 
 An **outpost** is a **claimed Site with a camp on it**: the Hold's reach into the Wilds. Expeditions find the ground; outposts work it.
 
-**Founding:** a `SCOUT` objective reveals the Site, a `CLAIM_SITE` objective claims it ([§11.2](#112-wilds-site-types)), and a party carrying a **camp kit** (timber, tools, rations) raises the camp. Claiming a Site counts as a discovery for [first-discovery naming](#115-first-discovery-naming-new).
+**Founding:** a `SCOUT` objective reveals the Site, a `CLAIM_SITE` objective claims it ([§11.2](#112-wilds-site-types)), and a party carrying a **camp kit** (timber, tools, rations) raises the camp. Claiming a Site counts as a discovery for [first-discovery credit](#115-first-discovery-credit-changed). **Claims are per House** ([§4.4](#44-worlds-houses--what-is-shared-new)): any number of Houses can claim and work the same Site, each in its own instance.
 
 | Outpost | Ground | Produces | Tech | Timing |
 | :--- | :--- | :--- | :--- | :--- |
@@ -532,10 +630,14 @@ An **outpost** is a **claimed Site with a camp on it**: the Hold's reach into th
 
 ## 13. Open Mechanical Questions
 
-**Parked:** Renown: name, earning formula, Outfit catalogue costs, hold-space sizes and lifetime-Renown hold growth ([§4.3](#43-renown--the-outfit-new)).
+**Parked:**
+- Renown: name, earning formula, Outfit catalogue costs, hold-space sizes and lifetime-Renown hold growth ([§4.3](#43-renown--the-outfit-new)).
+- **Late joiners and rolling Chronicles:** whether a new Chronicle starts every week (which mostly removes the late-joiner problem), and whether a late House gets any catch-up ([§4.4](#44-worlds-houses--what-is-shared-new)).
+- **Several worlds per Chronicle**, choosing a harder stretch of coast with Renown, and several Landings to choose a Hold site from (stretches, [§4.4](#44-worlds-houses--what-is-shared-new)).
+- **Production chains** (fibre for cordage and sailcloth, pitch, tallow; the goods catalogue with refine edges): done last, once everything else is settled.
 
 1. **Solo build failure:** do characters berthed on a failed solo hull return to the roster (current proposal), and can raiders damage a hull on the slipway?
-2. **Discovery names:** constrained name builder (current proposal) or free text with some filter? How long is the naming window?
+2. *(Resolved 2026-11-30: discovery gives a public credit and the procgen name stands; naming rights are a stretch goal, constrained builder only, never free text. [§11.5](#115-first-discovery-credit-changed).)*
 3. **What counts as a discovery?** Every building and Site, or only notable ones (landmarks, heart-ironwood stands, mossback dens, river reaches)?
 4. **Cannon:** a Homeland-only good the Yard requests (saltpetre being the Wilds' contribution), or a late-tier Hold tech?
 5. **Rivers vs. Slice 0:** Slice 0's `3×3` region ring has no boats. Do river edges and channel states enter in Phase 1, or later? **Outposts come after rivers either way** (decided 2026-11).
@@ -548,5 +650,9 @@ An **outpost** is a **claimed Site with a camp on it**: the Hold's reach into th
 12. **Outpost numbers:** Notice rates and thresholds, `outpostStockCap`, Notice decay while unmanned, and whether a House has a hard cap on outposts or only the roster limit.
 13. **The Table numbers:** tier bonuses, ration cost per character per day, and the well-kept House Renown cap ([§5.7](#57-food--the-table-new)).
 14. **Repeat-order cap:** is 36 h right against the real check-in cadence? Should a House get an idle-alert digest rather than one alert per character?
+15. **Beast numbers:** incubation, growth, training, clutch and plucking timings ([§8.4](#84-beast-timelines-new)); whether beast **grade** and inheritance are worth the complexity; whether the Hatchery (Tier III) arrives early enough for strider and shellback eggs to be useful by the halfway point. Options: a lower-tier hatchery (e.g. a Tier II brooding shed for medium eggs, the Tier III Hatchery for mossbacks), a **hatchery fitting** on the House ship ([§10.7](#107-the-house-ship-stretch-new)), or a Renown-bought **Outfit** item. Decide with A3 pacing.
+16. **Scoreboard categories:** which category boards ship first, and how Yard shares are weighed for the Ships board ([§4.5](#45-the-hall-of-chronicles-scoreboard-new)).
 
-**Decided (2026-11):** ironwood grades; feathered warm-blooded beasts (no torpor); indestructible, escalating Stewards; one City, outskirts in band 2; zero-control objective expeditions everywhere, scouting first; per-House lingering alert; solo builds all-or-nothing with a deadline at the Night; Rival race is bragging rights only; no free-form map notes; first discoverer names things; **a Chronicle is one Day (Thaw–the Dusk) ending at a fixed, published Night**; **Holds are built for the year (no masonry fortifications)**; **Renown is banked and spent on the Outfit, capped by hold space**; **solo builds need a Renown-bought slipway kit**; **solo hulls go on a permanent Fleet List**; **the House ship is the one thing that survives the Night (stretch)**; **outposts are claimed Sites with escalating Notice, raided non-lethally, and arrive after rivers**; **food is a House-level, bonus-only Table with ship's biscuit as an unlimited floor at the Hold; running out of rations away from home sends people home**; **every repeat order has a stop condition or stops after 36 h**; **five seasons (Thaw, Spring, Summer, Autumn, the Dusk) and no Winter**; **the keel is laid when the Keel line is filled, with per-class keel cutoffs; keels are old-growth, only the carrack mainmast is heart ironwood**; **one solo hull on a slipway at a time; no slipway limit at the Yard**; **outposts strike and expeditions are recalled for the last Convoy automatically**; **ironwood structures can be stripped for export**; **wild dens empty through the Dusk**; **the Rival in the City is traces only**; **the homecoming bonus stays, flat and near-universal, as a kindness to Houses that had a poor year**.
+**Decided (2026-11):** ironwood grades; feathered warm-blooded beasts (no torpor); indestructible, escalating Stewards; one City, outskirts in band 2; zero-control objective expeditions everywhere, scouting first; per-House lingering alert; solo builds all-or-nothing with a deadline at the Night; Rival race is bragging rights only; no free-form map notes; **a Chronicle is one Day (Thaw–the Dusk) ending at a fixed, published Night**; **Holds are built for the year (no masonry fortifications)**; **Renown is banked and spent on the Outfit, capped by hold space**; **solo builds need a Renown-bought slipway kit**; **solo hulls go on a permanent Fleet List**; **the House ship is the one thing that survives the Night (stretch)**; **outposts are claimed Sites with escalating Notice, raided non-lethally, and arrive after rivers**; **food is a House-level, bonus-only Table with ship's biscuit as an unlimited floor at the Hold; running out of rations away from home sends people home**; **every repeat order has a stop condition or stops after 36 h**; **five seasons (Thaw, Spring, Summer, Autumn, the Dusk) and no Winter**; **the keel is laid when the Keel line is filled, with per-class keel cutoffs; keels are old-growth, only the carrack mainmast is heart ironwood**; **one solo hull on a slipway at a time; no slipway limit at the Yard**; **outposts strike and expeditions are recalled for the last Convoy automatically**; **ironwood structures can be stripped for export**; **wild dens empty through the Dusk**; **the Rival in the City is traces only**; **the homecoming bonus stays, flat and near-universal, as a kindness to Houses that had a poor year**.
+
+**Decided (2026-11-30):** **one world per Chronicle for now, one stretch of coast, every player's House in it; several worlds later**; **one shared map with per-House knowledge; Sites are shared to find but claimed and worked per House, so nothing is contended (heart ironwood is scarce to find, unlimited once found)**; **the first discoverer gets a public credit, not naming rights (naming rights are a stretch, constrained builder only)**; **beasts breed from scratch each Chronicle and grow fast: a Thaw clutch is useful by the halfway point; beasts can die on expeditions and need training**; **the scoreboard ranks Renown earned this Chronicle, with category boards; it is also the GA fitness function**; **late joiners start at Thaw-state; leavers just stop**; **the fog rule: no seed, stream output or precomputed outcome is readable before the game reveals it**; **crew is free in the Dusk, on purpose**; **production chains are done last**; **every Hold is at the main Landing, in its own instance (several Landings are a stretch)**; **hull names are generated with no player choice; in the fiction the House's people name her**.

@@ -12,25 +12,16 @@
   - **Stone Tools** in Tier I ([Mechanics:295](IronwoodWildsMechanics.md#9-household-tech-tree-changed)) doesn't fit a chartered House in 1300; "charter-issue iron"?
   - **Infirmary** ([Mechanics:156](IronwoodWildsMechanics.md#54-vitals-needs--equipment)) isn't in the tech tree.
   - `03-ProceduralGeneration.md` / `06-VerticalSliceAndRoadmap.md` still say True Ironwood Groves, Barrow, First-Age, Stone keeps.
+  - `04-WebInterfaceAndProtocols.md` `/api/v1/public/leaderboard` says "Supply Favor standings", and `05-AccountsAndPersistenceSchemas.md` `chronicle_standings` ranks by `supply_favor_earned`. Both should follow the Renown-earned scoreboard ([Mechanics §4.5](IronwoodWildsMechanics.md#45-the-hall-of-chronicles-scoreboard-new)).
+  - `02-CommandsAndLazySimulation.md` has a distinct `UNDISCOVERED_SITE` error, which breaks the fog rule's "no existence oracles" ([Mechanics §2.1](IronwoodWildsMechanics.md#21-the-fog-rule-new)): unscouted and nonexistent must look the same.
 - [ ] 📌 **A7. Ambiguous units.** *(Pinned: after the other questions.)* "Notice rises per day", "three days at a camp", "Days" in the check-in table: real days or Wilds days? At 1 real day ≈ 1 Wilds week that is a 7× difference. Add a units convention and tag every duration.
 
 ## B. Structural gaps (mechanics)
 
-- [ ] **B1. Shared vs. per-House: write the table.** The biggest missing piece.
-  - How many Houses per world?
-  - One continent and one river graph with Holds along the same coast, or a stretch each?
-  - Heart ironwood is "≤2 stands per continent", but delves are instanced and "the same Site claimed by another House is unaffected". Is it actually scarce?
-  - First-discovery naming implies a shared map.
-  - Deliverable: one table listing every noun as shared or instanced, finite or unlimited.
-- [ ] **B2. Production chains.** Several BoM lines have no source.
+- [ ] 📌 **B2. Production chains.** *(Pinned: the very last thing we do, once everything else is settled; then that and nothing else.)* Several BoM lines have no source.
   - **Cordage / sailcloth:** the Ropewalk exists but there is no fibre crop. Homeland import via the Outfit (makes propulsion hold-limited, an interesting constraint) or a Wilds-native fibre (fen-reed, ironwood bast)?
   - **Pitch / tallow:** presumably ironwood resin and beast fat; state it.
   - Deliverable: a goods catalogue with refine edges.
-- [ ] **B3. Beast timelines.** Breeding, egg→imprint and imprint→useful-teg times must fit inside one Chronicle, or breeding isn't a system. Is "plucked each moult" once per Chronicle?
-- [ ] **B4. What counts as winning.** What does the Hall of Chronicles rank? Renown earned? The Phase 2 GA work needs a fitness function; players need a scoreboard.
-- [ ] **B5. Late joiners & churn.** What does a House that arrives in week 3 of 4 get? What happens to an abandoned House's Yard contributions and claimed Sites?
-- [ ] **B6. Generalise the fog rule.** Everything derives from `WorldSeed` streams, and expedition outcomes are decided at departure. Rule: no seed, stream output or precomputed outcome is ever readable through the API (check whether `07-AuthAndSecurityArchitecture.md` already covers it).
-- [ ] **B7. Crew cost falls to zero by the Dusk.** Everyone goes home anyway, so late hulls get crewed for free. Fine ("the last galley out, crewed by everyone who could hold an oar")? Decide it on purpose.
 
 ## C. Flavour gaps
 
@@ -55,4 +46,4 @@
 
 - [x] **E1. Tag this as V1.** Done 2026-11-24.
 - [ ] **E2. Write a Sample Chronicle per version:** one House's four weeks, check-in by check-in, with rough numbers. The fastest way to find problems like A1–A3, and to check that every check-in actually offers a decision.
-- [ ] **E3. Variant versions, one big lever each:** some Tech persists; 2-week vs. 6-week Chronicles; shared vs. instanced groves.
+- [ ] **E3. Variant versions, one big lever each:** some Tech persists; 2-week vs. 6-week Chronicles. *(Shared vs. instanced groves was decided under B1: instanced.)*
