@@ -7,6 +7,7 @@
 ## A. Bugs & inconsistencies
 
 - [ ] 📌 **A3. Pacing vs. a full reset.** *(Pinned: after the other questions.)* Skills and Tech reset every ~4 weeks, but the skill curve is Lv 1–99 exponential (an MMO-for-years curve). Heart ironwood needs Lv 60; the origin head start is +2–4. Design the curve backwards from the season length (see E2).
+  - *(Added 2026-11-30.)* Consider letting Renown keep some skill over the Night, so a returning hand comes back having *practised* ([Mechanics §4.3](IronwoodWildsMechanics.md#43-renown--the-outfit-new)). Work out alongside the curve.
 - [ ] 📌 **A6. Leftover names from the old brief.** *(Pinned: sweep at the end of the review.)*
   - "retreat to the Keep" ([Mechanics:472](IronwoodWildsMechanics.md#124-hard-rule-goods-and-walls-never-lives)) should be the Hall.
   - **Stone Tools** in Tier I ([Mechanics:295](IronwoodWildsMechanics.md#9-household-tech-tree-changed)) doesn't fit a chartered House in 1300; "charter-issue iron"?
@@ -22,25 +23,6 @@
   - **Cordage / sailcloth:** the Ropewalk exists but there is no fibre crop. Homeland import via the Outfit (makes propulsion hold-limited, an interesting constraint) or a Wilds-native fibre (fen-reed, ironwood bast)?
   - **Pitch / tallow:** presumably ironwood resin and beast fat; state it.
   - Deliverable: a goods catalogue with refine edges.
-
-## C. Flavour gaps
-
-- [ ] **C1. Faith, oaths & law.** `SUPERSTITIOUS`/`EARNEST` voices mention saints, sin and demons, but the Homeland's beliefs aren't defined. Half a page: sea-saints, house oaths, how debt-bonds work.
-- [ ] **C2. Personal & House name grammar, heraldry vocabulary.** Needed by Ticket 14; the register only covers place names.
-- [ ] **C3. Journal date format.** How does a settler date an entry? A season-week count ("third week of Thaw") fits.
-- [ ] **C4. The First Folk themselves.** The Stewards are made in their likeness, so murals and photos show ordinary-looking people? An unknown script on every sign; scouts copying glyphs could become a curio type.
-- [ ] **C5. Recurring NPC voices.** The Yard factor as narrator of Convoy dispatches; named free companies across Chronicles; named Rival hulls in dispatches. Continuity without the Rival ever appearing in person.
-- [ ] **C6. State the dramatic irony explicitly.** Modern players will see the Stewards are robots within minutes, and a community wiki will map features to building types within a week. That's the point: the player is in on the joke, the characters aren't. Hidden protects the *text*, not the player's inference. Make salvage value correlate with building type so that decoding the features is a skill.
-
-## D. Opinions on the existing open questions
-
-| Doc Q | Recommendation |
-| :--- | :--- |
-| Flavour Q1 (bred for this place) | Already resolved as written: truth Hidden, suspicion Rumoured. Keep it. |
-| Flavour Q3 (institution names) | Keep *the Council*, *the Arsenal*, *factors*. |
-| Flavour Q4 (grim land, lovely beasts) | Yes. It's the tone. |
-| Flavour Q5 + Q7 (beasts in the Night; has anyone wintered) | Combine: the beasts winter in the City's warm halls; those who tried to winter followed them for the warmth and were tidied away. Plant one rare Stated trace (a journal page found at Thaw), never explained. |
-| Flavour Q6 / Mechanics Q8 (returning hands) | Option (b): same persona, journal and life marks; skills reset. Character attachment is the emotional engine and otherwise resets every 4 weeks. |
 
 ## E. Process
 

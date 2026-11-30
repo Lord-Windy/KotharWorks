@@ -16,6 +16,8 @@ Every fact in this bible sits at one of three levels. Writers (and `libs/procgen
 | **Rumoured** | Characters believe and say it; it may be wrong. Different settlers believe different things. | "The Stewards are the old lords, still guarding their city." |
 | **Hidden** | Designer-only truth. **Never** stated in any game text, journal, rumour, item name or API field. It only shapes behaviour and description. | The Stewards are household servant machines. |
 
+**Hidden protects the text, not the player's inference.** The levels govern what the *game* says. They never try to stop the player working things out, and nothing is designed on the assumption that players won't guess. The player is in on the joke; the characters never are ([§7.7](#77-in-on-the-joke)).
+
 ---
 
 ## 1. Tone & Era
@@ -36,6 +38,53 @@ Every fact in this bible sits at one of three levels. Writers (and `libs/procgen
 - **A Noble Republic.** Ruled by a council of great merchant-noble families; offices are elected from among them, and the state is run like a trading house. Institutions are referred to generically: *the Council*, *the Arsenal* (the state shipyards), *the factors* (the Council's agents abroad).
 - **Out of timber.** A century of war has stripped the islands of every tree worth cutting. The Homeland can still build ships — it has the yards, the shipwrights and the sailors — but it cannot grow them. This is why anyone is in the Wilds at all.
 - **Households** are noble or merchant houses (often minor branches, or younger sons and daughters) holding a **charter** from the Council to work a stretch of the Wilds. A charter is a contract: deliver, or lose it.
+
+### 2.1 Faith: the saints of the sea
+- **One God, far off; the saints close by.** The Homeland prays to **the Maker†**, who made the sea and keeps the ledger of every soul, and who is far too great to be bothered with a leaking hull. For that there are **the saints**: islanders who died at sea, most of them drowned, and who stand between the Maker and the people still afloat. Every trade, strait and harbour has one.
+- **Churches are built from ships.** An old hull broken up is roofed over a church upside down, keel to the sky, and the nave is still called *the hull*. The islands are short of timber for churches too. A parish that can't re-roof prays for the Wilds Houses by name.
+- **Sin is debt.** A trading republic's faith keeps accounts. To die owing (money, work, a promise) is the worst death there is: an unpaid soul is **kept in the cold** until its account is settled. Idleness, ingratitude and oath-breaking are all debts by other names, which is why *"Hunger is a sin against the house that feeds you"* (`EARNEST`) is an ordinary sermon line.
+- **The cold is the punishment.** The kept are held somewhere without sun or warmth until their account is paid. Every settler has heard it since childhood, which is why the Night frightens even the people who know it is only weather.
+- **Demons** are the drowned who died owing. They walk the tideline in fog, asking for what they're owed, and the pious leave a crust and a copper on the strand for them. More than one settler suspects the Stewards are exactly this: something calling in a debt nobody remembers.
+- **The dead.** On the islands the dead go to the sea in sailcloth with a stone at their feet. In the Wilds they get a **cairn** on high ground above the Breaking's reach, which is why the Memorial Roll is also called the Cairn. The City leaves no body: the settlers say the lost were *taken into the City*, and the chaplain buries an empty shroud.
+- **Chaplains** sail with the Convoy and keep a chapel-tent at the Yard. They bless keels when they go down and hulls when they launch. Upriver, a settler does their own praying.
+- **The Church has no settled word on the City.** Some preachers say the First Folk were struck down for their pride, some that they were saints, and the Arsenal would rather nobody said anything that slows the timber.
+
+| Saint | Patron of | The story | What settlers do |
+| :--- | :--- | :--- | :--- |
+| **Saint Orla of the Nets** | Fishers, cooks, anyone who feeds others | Fed a besieged harbour from her own nets for a winter, and drowned mending them. | Grace before biscuit is said to Orla. Cooks keep a knot of net by the pot. |
+| **Saint Brannoc** | Shipwrights, carpenters, keels | Built a boat in one night to carry his village away from raiders, and went down with the last of them. | A **Brannoc nail** is driven into every keel as it is laid. |
+| **Saint Wenn of the Straits** | Pilots, river-readers, the lost on water | Read the same tide-race for forty years and was wrong once. | Pilots touch the water before a run and say her name. |
+| **Saint Ide the Debtor** | Debtors, the bonded, the poor | A bond-servant who worked off her master's debt as well as her own, and drowned with the account square. | The debt-bound wear an **Ide penny** on a cord. |
+| **Saint Fennick** | Marines, crossbowmen, anyone paid to fight | Took a contract from both sides in the same war and kept faith with each. A soldier's saint for a war without causes. | Bowmen scratch an F on the stock. |
+| **Saint Ambry of the Lamps** | Travellers, the dark, homecomings | Kept a harbour light burning through a night-long storm until the last boat was in. | Lamps are lit to Ambry through the Dusk. The last Convoy's stern lantern is **Ambry's light**. |
+
+**Sea-luck** (everyone, pious or not): never name a hull before her keel is down; put a coin under the mast step; don't whistle on the water, or you'll whistle up a wind; don't count the Convoy before her sails are in sight; and a teg that won't step into a boat knows something you don't.
+
+### 2.2 Oaths, law & debt-bonds
+- **Everything is a contract.** The Homeland is run like a trading house, and its law is the law of the ledger: who owes what to whom, sealed and witnessed. There is a court for everything and a clerk in every court.
+- **Oaths are sworn on salt.** A pinch on the tongue, or a hand on the salt-box, before a witness. Salt keeps, and so should the word. A broken oath is a debt the soul carries.
+- **The House oath.** Everyone who sails for a House swears for the year: *"Yours from the Thaw to the last Convoy, and what my hands make is yours."* It binds both ways: the House owes them their keep, their passage home and their pay. This is what duty means in the Homeland ([§3](#3-the-long-war)): a promise to particular people, for a particular term.
+- **The charter** is the House's own oath to the Council, sealed at the Arsenal: a stretch of coast for one Day, against deliveries.
+- **Debt-bonds.** A debtor who can't pay may sell their labour against the debt for a term. The factors buy bonds in bulk and assign them to chartered Houses, and a year in the Wilds is reckoned at **three years at home**, so the Wilds are full of people paying off a lifetime in a season or two. The House holds the sealed bond, and at homecoming a clerk marks off the year. **Dying in a House's service clears the debt.** *"The Wilds pay all debts,"* people say, and the Church is not happy about how many of them find it a comfort.
+- **Justice in the Wilds.** The charter gives a House the **low justice** inside its own Hold: docked pay, the stocks, dismissal at the next Convoy. Hanging is reserved to the Yard's factor, who would rather not; a hanged man doesn't saw. *(Characters never commit crimes, [P1](IronwoodWildsMechanics.md#2-design-pillars), so this is prose for origins and journals only.)*
+- **Deserters** have broken their oath and are outlawed by both Republics. They walk off in Spring and live as they can, and in the Dusk most of them buy a berth home under a borrowed name on whichever convoy will take them. The factors know, and don't look too hard, because hands are short. The ones who miss every convoy are the ones who stayed.
+- **Free companies** are the honest version: crews who sell a contract a year at a time, to either Republic or to neither, and keep it to the letter. A company that raids a House this year may have guarded its cousins last year. Nobody takes it personally. *(Recurring companies: [§5.1](#51-recurring-voices).)*
+
+### 2.3 Houses: names & heraldry
+- **House names are places.** A House is named for the island, town or headland its family first held: *Ashford, Greywater, Slatecombe, Thornholm, Hollin Sound*. The grammar is a **root** and a **landform ending**, run together or as two words:
+  - **Roots:** island plants, colours, stone, weather, birds and beasts: *Ash, Thorn, Hollin, Rush, Sedge, Alder, Grey, Black, Red, Slate, Flint, Chalk, Salt, Gull, Heron, Crane, Seal, Wether, Mist, Gale, Frost.*
+  - **Endings:** *-ford, -water, -combe, -holm, -ey, -wick, -stead, -haven, -mouth, -ness, -scar, -sound, -gate, -hithe, -mere, -stow.*
+  - In text it is always **House Ashford**. A family member is *Mara of Ashford*; a retainer is *an Ashford hand*.
+  - A player picks their House name from this builder at registration, never as free text, for the same reason discovery names can't be free text: nobody puts a slur on a public Chronicle ([Mechanics §11.5](IronwoodWildsMechanics.md#115-first-discovery-credit-changed)).
+  - Rival Houses use the same grammar. Their Republic is a mirror, and their names could be ours.
+- **Arms.** Every House has arms, painted on its tents, its boats and its stern lantern. The bible describes them in **plain-English blazon** (real heralds of the period used a French jargon; ours don't): field, then division, then ordinary, then charges.
+  - **Colours:** red, blue, green, black, purple. **Metals:** white (silver) and yellow (gold). *Never colour on colour, never metal on metal*: the one rule every herald enforces.
+  - **Divisions:** halved (down the middle), parted (across), slantwise, quartered, chequered, barry (striped). Any line can be **wavy**, and islanders love it.
+  - **Ordinaries:** a bar, a pale, a bend, a chevron, a cross, a saltire, a chief (a band across the top), a border.
+  - **Charges:** island and trade things: anchor, oar, galley, cog, hook, hammer, axe, adze, key, ring, knot, bell, sheaf, eel, herring, gull, heron, seal, gannet, star, crescent, wave, tower, salt-box. **No Wilds beasts and no ironwood**: those have to be earned (honours, below).
+  - **Examples:** *Halved blue and white, a black anchor over all.* · *Red, a white wavy bar between three yellow herrings.* · *Chequered green and yellow, on a black chief a white bell.*
+  - **Mottoes** are short, plain and never Latin: *We Hold. · Pay What Is Owed. · Late but Whole. · Salt Keeps. · Ask the Water.*
+- **Honours.** The Council grants **additions to a House's arms** for deeds entered in the Hall of Chronicles, and they stay on the arms from Chronicle to Chronicle: a **keel** for a hull built alone, a **heart-tree** for heart ironwood felled, a **mossback feather** for a mossback taken, a **teg** for the finest beast of a year, a **door without hinges** for the deepest delve, a **star** for a first discovery. Honours change how the arms are described, and nothing else. *(Which deeds earn which honour: [Mechanics §4.5](IronwoodWildsMechanics.md#45-the-hall-of-chronicles-scoreboard-new).)*
 
 ---
 
@@ -72,6 +121,12 @@ Every fact in this bible sits at one of three levels. Writers (and `libs/procgen
   - **The Dusk:** short days, rivers icing from the edges in, the beasts in full winter plumage, the best hides of the year for anyone who can still find them. The raiders are at their boldest. Everyone is counting days. Walls come down to be rafted to the Landing; slipways work by torchlight; the Convoy rides at anchor, waiting.
 - **The Rival keeps the same calendar.** Both Republics arrive with the Thaw and race the same Night home.
 - **Rumoured:** *"Where do the beasts go in the Night?"* As the Dusk draws on, the dens empty, the deepest first. *(Mechanics: [the dens empty](IronwoodWildsMechanics.md#82-plumage-seasons-replaces-torpor).)* Some say the beasts burrow and sleep; some say they walk north into the ice; some say they go to the City. *"The ones who stayed are in the City still."* (`SUPERSTITIOUS`) *"A wise House has its people home before the Dusk."* (`METICULOUS`) *"They found my uncle's cookpot the next spring. Good pot."* (`WRY`)
+- **Hidden: the beasts winter in the City.** Its halls stay warm through the Night, and the beasts are part of the estate the Stewards keep ([§7.3](#73-the-truth-hidden--designers-only)), so as the Dusk wears on they walk in, deepest dens first, and the Stewards let them. The few who tried to winter watched the beasts go, followed them toward the warmth, and were **tidied away**. The Stewards were only doing their jobs. None of this is ever Stated. The rumours circle it, and `SUPERSTITIOUS` comes closest without knowing it.
+- **Stated, once in a long while: a Night page.** Very rarely, a City scout brings out a single page in a Homeland hand, found somewhere the Stewards hadn't cleaned yet, dated in *weeks of the dark* ([§4.5](#45-counting-the-day)). It is never explained, never signed with a name anyone can trace, and never followed by a second page in the same hand. Master Vell ([§5.1](#51-recurring-voices)) writes one letter about it, and it's the only letter he ever writes without a theory. *(Mechanics: [the Night page](IronwoodWildsMechanics.md#113-the-city-new).)*
+  - **Writers' rules:** the page is ordinary: cold, hunger, a quarrel, the beasts going past in the dark, the warmth. It stops mid-thought. It never shows a Steward doing anything to anyone.
+  - *"Ninth week of the dark. Warm again in here, warm as a bakehouse. The slatebacks lie in heaps in the long room and don't mind us. Tam says if we keep to the beasts' end nothing will"*
+  - *"The cold is like the sermons said. We follow the tegs now. They know where the warm is."*
+  - *"Twelfth week of the dark, I think. I lost the count once. Edda went to find where the light comes from and"*
 
 ### 4.2 Holds: build for the year
 - **No castles.** There isn't time to raise one, and the Night would take it anyway. A House arrives with charter-issue tents and whatever its hold carried, raises a timber hall, sinks a stone-lined cellar beneath it, and throws up a palisade.
@@ -92,6 +147,26 @@ Every fact in this bible sits at one of three levels. Writers (and `libs/procgen
 - **Away from the Hold, you eat what you carried.** When the biscuit in a camp or a boat runs out, there is no heroics about it: the people pack up and come home.
 - **Rumoured:** *"Biscuit again. I've started naming the weevils."* (`WRY`) *"Hunger is a sin against the house that feeds you."* (`EARNEST`)
 
+### 4.5 Counting the Day
+- **Settlers count in weeks.** A date is a season and a week: *"third week of Thaw"*, *"first week of the Dusk"*. Only the factors' clerks number the Day as a whole, writing *"the ninth week of the Day"* in ledgers and dispatches.
+- **The Homeland week** has seven days: six counted plainly (*first day, second day…*) and the seventh, **Saint's Day**, kept for rest and church. The charter suspends Saint's Day in the Wilds. Nobody likes it.
+- **A full date** is the day, then the week: *"Fourth day, third week of Thaw."*
+- **The countdown.** Everyone knows when the last Convoy sails ([§4.1](#41-the-day-and-the-night)), and plenty of settlers count toward it instead: *"Eleven weeks to the Convoy."*
+- **The year has a name.** The Homeland names each year for the Council's presiding First Councillor, by their House: *the Ashmere year*. Each Chronicle takes that name, drawn from the House-name grammar ([§2.3](#23-houses-names--heraldry)), and the Hall of Chronicles shows it beside the number.
+- **The Night has no weeks.** The calendar stops at the last Convoy. Anyone who kept counting past it wrote *"weeks of the dark"*.
+- **Voices date differently** (journal grammar):
+
+| Voice | Habit | Example heading |
+| :--- | :--- | :--- |
+| `METICULOUS` | Full date and the countdown | *"Fourth day, third week of Thaw. Seventeen weeks to the Convoy."* |
+| `STOIC` | The week only | *"Third week of Thaw."* |
+| `WRY` | Whatever's on their mind | *"Biscuit day. They're all biscuit day."* |
+| `SUPERSTITIOUS` | The week and a saint | *"Third week of Thaw, Saint Wenn keep us."* |
+| `GRIM` | Weeks since landing | *"Ninth week ashore."* |
+| `EARNEST` | Marks the Saint's Day nobody keeps | *"Saint's Day, third week of Thaw. Worked through it, as ordered."* |
+
+*Units: these are Wilds days and weeks on the logical clock ([Mechanics §4.1](IronwoodWildsMechanics.md#41-the-wilds-year-new)). How many real hours a Wilds day takes is a mechanics question.*
+
 ---
 
 ## 5. Who Is in the Wilds
@@ -104,6 +179,27 @@ Every fact in this bible sits at one of three levels. Writers (and `libs/procgen
 | **Deserters & free companies** | People who walked off from either side and now answer to nobody. | Raiders, scavengers, occasional sources of rumour. |
 | **The Beasts** | The Wilds' feathered, warm-blooded reptiles. | Hunted, captured, bred, plucked, ridden, and run from. |
 | **The Stewards** | The pale figures of the First Folk's city. | The wall at the edge of the known world; see [§7](#7-the-city--the-stewards). |
+
+### 5.1 Recurring voices
+The Rival never appears in person, and no player ever talks to another. Continuity comes from a small cast who come back Chronicle after Chronicle in dispatches, letters and raid reports, so players get to know them. They are prose only: none has any mechanical effect.
+
+- **The Yard factor** narrates Convoy and Yard dispatches on the Chronicle Wire. Each world gets one, drawn from a small fixed cast who come back year after year:
+  - **Factor Odo Brisk†:** ledger-dry, exact to the nail, quietly proud of every hull. *"Received of House Ashford: forty old-growth, sound; nine, not. The Yard thanks House Ashford for the forty."*
+  - **Factor Wenna Coyle†:** a pilot before she was a factor; blunt, salty, and fonder of the Houses than she will admit. *"Galley away on the morning tide, crewed by every fool who could hold an oar and a few who couldn't."*
+  - **Factor Aldous Penhale†:** pious and anxious, prays over every Convoy, and reads out the Memorial Roll himself. *"Nine hulls this year. Saint Ambry light them home."*
+- **Master Ennis Vell† of the Council's Cabinet of Curiosities** receives the curios and glyph sheets ([§7.6](#76-the-first-folk-themselves)). His letters come back on the Convoy, learned, delighted, warm and always wrong: *"The reliquary from House Greywater is the finest I have handled. Its hinged lid, and the crumbs within, confirm my view that the First Folk venerated bread."* (The bread bin of [§7.5](#75-rules-for-writers--grammars).) Players should look forward to his letters.
+- **The free companies** come back by name in raid reports and rumours, each with a habit the reports mention. They change employer between Chronicles, and the reports say so without comment.
+
+| Company | Habit |
+| :--- | :--- |
+| **The Lantern Company** | Raid only at night, and leave a lantern burning on the gatepost when they go. |
+| **The Oarless** | Galley-rowers whose galley went down. They always take the oars. |
+| **The Sixpenny Men** | The cheapest contract in the Wilds: badly armed and in no hurry. |
+| **The Quiet Company** (Corin Hask, captain) | Polite, thorough, and gone before the alarm. |
+| **The Wet Company** | Fen-men who come through the reeds, and smell like it. |
+| **The Grey Penitents** | Deserters in sackcloth who pray before a raid and take only food. |
+
+- **Rival hulls** have names too, from the same grammar ([§10.2](#102-ship--company-names)), and the Rival keeps its own fleet list across Chronicles. Dispatches name Rival hulls when they launch and when they are seen at war, and the same names come back year after year: *"The Rival carrack Black Mercy, launched in the Ashmere year, was seen off the Narrows."* In time a House's Fleet List ship and a Rival hull may meet in a dispatch. *(Stretch, with [Fleet List dispatches](IronwoodWildsMechanics.md#hull-names).)*
 
 ---
 
@@ -192,6 +288,30 @@ Rules:
 5. **Stewards are unhurried, never angry.** Even at their worst they are calm, polite and thorough, like a cleaner who has found mice.
 6. **Let the irony be quiet.** A spoon worn as an amulet. A shipment of "rubies" earning a House a commendation. A scholar's letter from the Homeland thanking a House for "the reliquary" (a bread bin). A crossbowman crawling past a Steward in a slateback cloak, and the Steward politely stepping around him. Never wink at the player.
 
+### 7.6 The First Folk themselves
+- **They were people.** Everything in the City is made to a person's size: doors, stairs, chairs, cups, beds. Small chairs mean children. The Stewards are made in their likeness, but the Stewards are all alike, and the First Folk weren't.
+- **Pictures truer than paint.** The City is full of them: on walls, behind glass that won't break, twenty feet high across the fronts of the market halls. They show **ordinary-looking people** (old and young, dark and fair, fat and thin) in strange close-fitting clothes, smiling at nothing and holding up things nobody can name. The same smiling face turns up street after street.
+- **Deep in, a few pictures move.** Very rarely, a scout in the core reports a window in a wall where the same woman laughs at the same thing, over and over, lit with no flame. Nobody explains it and nobody can carry it out.
+- **Their writing is on everything.** Signs over doors, letters on walls, marks on the bottom of every pot. Nobody in the Homeland can read a glyph of it. Scouts copy what they see, and the copies (**glyph sheets†**) go home on the Convoy to Master Vell and the Council's scholars, who argue about them by letter ([§5.1](#51-recurring-voices)). In text, glyphs are only ever described by their shapes: *a sign of six glyphs: hook, ring, ring, ladder, bar, comb*.
+- **Some little pictures, though, anyone can half-understand:** a little running figure over a door, glowing green; a figure in a skirt and a figure without one on neighbouring doors; a cup with steam coming off it. Scouts describe them faithfully, and the labels guess.
+- **What colonists believe (Rumoured):**
+  - *They were giants.* Nobody who has sat in a First Folk chair believes it, and people say it anyway.
+  - *They were us, before the Flood, and they were drowned for their pride.* (`EARNEST`, and plenty of preachers)
+  - *They went into the ice, and they're sleeping there.* (`SUPERSTITIOUS`)
+  - *They are the Stewards. The pictures are what they looked like before.* (`SUPERSTITIOUS`, `GRIM`)
+  - *They kept accounts. Look at all those little cells.* (`METICULOUS`)
+  - *They went somewhere better and didn't bother taking the spoons.* (`WRY`, and right by accident)
+- **Hidden:**
+  - The pictures are photographs and advertising, and the moving ones are screens the City's hidden systems still run.
+  - The script is a **letter-for-letter cipher of English**: a fixed alphabet of shapes, one per letter. A patient community can crack it from glyph sheets, and that is allowed ([§7.7](#77-in-on-the-joke)). Most signs are trade names (seeded nonsense words), and many are damaged or half fallen; only some carry a plain word (*LAUNDRY*, *EXIT*). Cracking the script **helps** a House read the City and never **solves** it.
+  - Because glyphs only ever appear as shape names, the [lint list](#75-rules-for-writers--grammars) never sees a modern word. A decoded word must never appear in any game text.
+
+### 7.7 In on the joke
+- **The player knows; the characters never do.** Modern players will see that the Stewards are machines within minutes, and a community wiki will map the features to building types within a week. That is the point. The fun is watching sincere people be wrong about something you can see plainly, and being right yourself.
+- **Hidden protects the text, not the inference** ([§0](#0-canon-levels)). The canon levels bind what the game says. They never try to stop the player working it out.
+- **So decoding is a skill.** What a building really is decides what is worth taking from it and how hard the Stewards guard it ([Mechanics §11.3](IronwoodWildsMechanics.md#113-the-city-new)). Flats are full of old steel, the market halls are full of glass-stones, and the glass-celled counting-houses hold curios and little else. A House that reads the features well picks better targets and loses fewer people. A House that goes by its scouts' labels is going by guesses.
+- **The characters stay sincere.** Nothing a player works out changes what their settlers say. A House that has cracked the glyphs still has a scout who writes *the Temple of Round Altars*, and that is the joke.
+
 ---
 
 ## 8. What the Homeland Needs (Exports)
@@ -218,6 +338,8 @@ Each **Chronicle** is **one Day of the Wilds**, Thaw to the Night: a year of the
 
 The Night ends every Chronicle, and the Breaking wipes the coast clean. What a House carries forward is its name, heraldry and Hall of Chronicles, its **Fleet List**, its **House ship** if it has one, and its **standing with the Council** (Renown†). A House that delivered well is granted more of the next charter ship's hold: more hands, better tools, a hall frame instead of tents, and in time a slipway kit. The hold is only so big, though, so even the proudest House starts each year with mud on its boots. Its people and goods do not carry forward. *(Mechanics: [Renown & the Outfit](IronwoodWildsMechanics.md#43-renown--the-outfit-new).)*
 
+**Returning hands.** Everyone goes home on the last Convoy, and a House may write for a settler by name the next year: the same person, with their journal, their scars and their memories, swearing a new oath on salt for a new Day. They come back out of practice, because what they learned in the Wilds was learned on ground the Breaking has since scoured away. A settler who sailed as crew can come back too, with a muster to talk about. The dead and those left to the Night never do. *(Mechanics: [returning hands](IronwoodWildsMechanics.md#43-renown--the-outfit-new).)*
+
 ---
 
 ## 10. Voices: Origins & Temperaments
@@ -228,7 +350,32 @@ The Night ends every Chronicle, and the Breaking wipes the coast clean. What a H
 **Voice archetypes** (unchanged): `STOIC`, `WRY`, `GRIM`, `SUPERSTITIOUS`, `EARNEST`, `METICULOUS`.
 
 **Habit facets**, examples:
-*notches tally-marks into tool hafts · won't sleep under First Folk stone · hums rowing cadences at the bellows · talks to the tegs · keeps a moulted mossback feather in their hat · complains whenever the sleet sets in · keeps a City spoon on a cord · counts the days to the last Convoy on a knotted string · swears they'll winter here one year · taps every biscuit on the table before eating it · keeps a pouch of silt-barley seed "for luck".*
+*notches tally-marks into tool hafts · won't sleep under First Folk stone · hums rowing cadences at the bellows · talks to the tegs · keeps a moulted mossback feather in their hat · complains whenever the sleet sets in · keeps a City spoon on a cord · counts the days to the last Convoy on a knotted string · swears they'll winter here one year · taps every biscuit on the table before eating it · keeps a pouch of silt-barley seed "for luck" · wears an Ide penny and touches it when the factor's name comes up · leaves a crust on the tideline every Saint's Day · copies First Folk glyphs onto anything flat.*
+
+### 10.1 Personal names
+Settlers are islanders, and their names are short, plain and a little worn, like their boots.
+- **Given names** come from one shared pool, mostly one or two syllables: *Pell, Mara, Jory, Wenna, Odo, Hal, Tamsin, Bran, Edda, Corin, Gil, Nell, Ysse, Aldo, Kit, Maud, Rook, Sabe, Tobin, Hesk, Lark, Doran, Ulla, Merrit, Sef.* Children are often named for saints (*Orla, Brannoc, Wenn, Ide, Ambry*).
+- **Commoners** have a given name and a **byname** that says something about them:
+
+| Byname kind | Form | Examples |
+| :--- | :--- | :--- |
+| **Place** | Where they're from, as a compound | *Pell Fen-Born, Mara Saltcombe, Edda Ness-Side* |
+| **Trade** | What they do, or did | *Jory Caulker, Wenna Ropewalk, Hal Sawyer, Tam Netter* |
+| **Parent** | *-son* or *-daughter* on a parent's given name | *Corin Halson, Nell Maudsdaughter* |
+| **Nickname** | Something people noticed | *Gil Two-Coats, Bran Long-Oar, Maud Quiet, Kit No-Luck* |
+
+- **Gentry** (younger children of minor Houses) take *of* and their House: *Ysse of Thornholm*. Only gentry are ever *of* a House.
+- **Origin weights the byname:** a debt-bound Arsenal sawyer is likely *Hal Sawyer*; a salt-marsh fowler is likely *Lark Fen-Born*.
+- **Titles:** none in common speech, except **Master/Mistress** for a guild master or a scholar, **Factor** for the Council's agents, and **Captain** for a free company's leader.
+- **Hyphens yes; apostrophes never inside a name** (an ordinary possessive is fine: *Pell's Ramp Fortress*).
+- **Rival names** use the same pool and grammar. A captured Rival paper reads like a Homeland one, which unsettles people.
+- **Generator rules:** two characters in a House never share a given name (re-draw), and a byname never repeats a House name.
+
+### 10.2 Ship & company names
+- **Hulls** ([Mechanics: hull names](IronwoodWildsMechanics.md#hull-names)) are named the way sailors name boats: *the* + a colour or quality and a bird or beast, a virtue, a saint, or a plain homely thing: *the Grey Heron, the Slow Mercy, the Good Debt, the Saint Wenn, the Patience, the Salt Kettle, the Late Gull, the Iron Hen, the Stubborn*. Never grand, never Latin.
+- **Rival hulls** use the same grammar. Nothing in the name says Rival; only the dispatch does. *(The Black Mercy and the Grey Crane could as easily be ours.)*
+- **Free companies:** *the* + a noun or colour + *Company*, or a plural nickname: *the Lantern Company, the Oarless, the Sixpenny Men*. The recurring cast is in [§5.1](#51-recurring-voices).
+- **Places and Sites** follow the register in [§1](#1-tone--era): *the Drowned Reach, Hook-Ridge, Greywater*.
 
 ---
 
@@ -265,15 +412,28 @@ Change a name here first, then sweep both documents.
 | Outpost escalation | **Notice** | Working† |
 | Unlimited baseline food | **ship's biscuit** (not *hardtack*, which is a much later word) | Working† |
 | House-level food tier | **the Table** | Working† |
+| The distant God | **the Maker** | Working† |
+| Intercessors | **the saints** (Orla, Brannoc, Wenn, Ide, Fennick, Ambry) | Working† |
+| Weekly rest day | **Saint's Day** | Working† |
+| Chronicle year | **the *Ashmere* year** (named for the First Councillor's House) | Working† |
+| Wilds burial / Memorial Roll | **the Cairn** | Working† |
+| Copied First Folk signs | **glyph sheet** | Working† |
+| Rare wintering find | **the Night page** | Working† |
+| Re-hired settler | **returning hand** | Working† |
+| Additions to arms | **honours** | Working† |
+| Yard narrators | **Factors Odo Brisk, Wenna Coyle, Aldous Penhale** | Working† |
+| Council scholar | **Master Ennis Vell** of the Cabinet of Curiosities | Working† |
 
 ---
 
 ## 12. Open Questions
 
-1. **Is "bred for this place" Hidden or Rumoured?** As written, players only ever *suspect* the First Folk shaped the beasts.
-2. *(Resolved 2026-11: yes, as traces only. See [§7.1](#71-what-players-see-stated).)*
-3. **Institutions:** are *the Council*, *the Arsenal* and *factors* acceptable generic names, or should the Homeland's institutions also go unnamed?
-4. **"Cold, unfeeling":** with the beasts now beautiful, is the contrast (grim land, lovely animals) the intended tone?
-5. **Where do the beasts go in the Night? (Hidden truth.)** One option: they winter in the City's warm halls and parks, as part of the estate the Stewards keep. That would tie the Night to the "Stewards ignore beasts" rule. Or they simply burrow, and the City rumour stays a rumour.
-6. **Why don't settlers come back?** Everyone sails home each year, so players will ask. Either one-year contracts (paid off, scattered), or a re-hireable "returning hand" with the same persona and journal and skills reset ([mechanics §13](IronwoodWildsMechanics.md#13-open-mechanical-questions)).
-7. **Has anyone ever wintered?** Keep it pure rumour, or plant one Stated trace (a cairn, a journal page found at Thaw) as a recurring mystery?
+*No open flavour questions as of 2026-11-30. Resolved:*
+
+1. *(Resolved 2026-11-30: "bred for this place" stays Hidden; players only ever suspect it (Rumoured). [§6](#6-the-beasts).)*
+2. *(Resolved 2026-11: the Rival goes into the City, as traces only. [§7.1](#71-what-players-see-stated).)*
+3. *(Resolved 2026-11-30: keep* the Council, the Arsenal *and* factors *as generic names. [§2](#2-the-homeland).)*
+4. *(Resolved 2026-11-30: yes, grim land and lovely beasts is the tone. [§1](#1-tone--era).)*
+5. *(Resolved 2026-11-30, with 7: the beasts winter in the City's warm halls (Hidden). [§4.1](#41-the-day-and-the-night).)*
+6. *(Resolved 2026-11-30: returning hands, with the same persona, journal and life marks, and skills reset. [§9](#9-chronicles-seasons-in-the-fiction).)*
+7. *(Resolved 2026-11-30, with 5: those who wintered followed the beasts into the City and were tidied away (Hidden). The one Stated trace is the rare Night page. [§4.1](#41-the-day-and-the-night).)*

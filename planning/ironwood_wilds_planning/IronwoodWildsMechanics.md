@@ -138,14 +138,17 @@ Doing well should matter beyond one season.
 | Teg clutch | 2–3 eggs ready to imprint. | Small |
 | River pilot | One starting settler gets a Rivercraft head start (an otherwise normal character). | Medium |
 | Extra settler | +1 starting character (needs a bed). | Medium |
+| **Returning hand** **[NEW]** | One starting settler is a named settler from an earlier Chronicle (below). Takes one of the charter's starting places rather than adding one. | — |
 | Council papers | One Tier I Tech node pre-researched. | Small |
 | Boat in frame | A punt or keelboat ready to assemble at Thaw. | Medium / Large |
 | **Slipway kit** | Master shipwright's chest, launching ways and the Arsenal's warrant. Lets the House build a **Slipway** and declare solo galleys and cogs ([§10.3](#103-solo-builds-challenge)). | **Very large** |
 | **Great Slipway kit** | As above, for carracks. | **Most of the hold** |
 
 - **Solo building is a multi-Chronicle goal.** A slipway kit costs more Renown than a single good season earns, and it crowds the rest of the hold. A House saves up, then spends a lean year building alone.
-- **Carried over:** House name, heraldry, saved Doctrine blueprints, Hall of Chronicles records and epitaphs, **banked and lifetime Renown**, the **Fleet List** ([§10.3](#103-solo-builds-challenge)), and the **House ship** with its fittings ([§10.7](#107-the-house-ship-stretch-new)).
-- **Never carried over:** characters, skills, goods, buildings, beasts, Tech, unused Outfit items.
+- **Returning hands [NEW]** *(decided 2026-11-30)*. A House can re-hire a settler who served it in an earlier Chronicle and **went home** on the last Convoy or **`SAILED`** as crew. `DIED` and `LEFT_TO_THE_NIGHT` characters can never return. The returning hand keeps their **persona, journal and life marks** (a `SAILED` hand gains a muster mark naming the hull) and comes back with **skills reset to the origin baseline**: continuity in the prose, no extra power. The point is attachment: without it, every character a player cares about is gone every four weeks ([flavour §9](IronwoodWildsFlavour.md#9-chronicles-seasons-in-the-fiction)).
+  - *Parked with A3 (pacing):* whether Renown can also keep some skill over the Night (a settler who *practised* at home). Decide when the skill curve is designed against the season length.
+- **Carried over:** House name, arms and **honours** ([flavour §2.3](IronwoodWildsFlavour.md#23-houses-names--heraldry)), saved Doctrine blueprints, Hall of Chronicles records and epitaphs, **banked and lifetime Renown**, the **Fleet List** ([§10.3](#103-solo-builds-challenge)), the **House ship** with its fittings ([§10.7](#107-the-house-ship-stretch-new)), and the **personas of settlers eligible to return**.
+- **Never carried over:** characters (except as returning hands), skills, goods, buildings, beasts, Tech, unused Outfit items.
 
 ### 4.4 Worlds, Houses & what is shared [NEW]
 > **Decided (2026-11-30).**
@@ -194,6 +197,7 @@ Doing well should matter beyond one season.
   - **Beasts:** the **finest beast** (highest-grade beast shipped home live) and the **most formidable** (largest or strongest beast taken, live or killed, mossbacks above all).
   - **Delving:** deepest City objective completed.
   - **Discovery:** Sites and buildings first discovered.
+- **Honours [NEW]:** leading a category board at the Night, or a first deed (first hull built alone, first heart ironwood felled, first mossback taken), adds an **honour** to the House's arms ([flavour §2.3](IronwoodWildsFlavour.md#23-houses-names--heraldry)). Honours are cosmetic and permanent. Which board or deed earns which honour is a placeholder.
 - **Live and archived.** The scoreboard is public and updates during the Chronicle (from the same events the Chronicle Wire publishes, so it reveals nothing the wire doesn't). At the Night it is frozen into the Hall of Chronicles, per Chronicle and per world.
 - **Phase 2 fitness function:** a GA's fitness is the same number as the main ranking, **Renown earned in one Chronicle** from a zero-Renown, base-hold start ([§4.3](#43-renown--the-outfit-new)).
 
@@ -213,10 +217,12 @@ Seeded from `(WorldSeed, entitySeq)` at creation. Mechanical effects are limited
 | Origin | +Lv. 2–4 head start in **one** signature skill; origin nouns in journal. |
 | Voice archetype (`STOIC`, `WRY`, `GRIM`, `SUPERSTITIOUS`, `EARNEST`, `METICULOUS`) | None on outcomes. Drives prose, rumour belief, and **City map labels** ([§11.4](#114-scouting--map-labels)). |
 | Habit facet | None (prose). |
-| Life marks | Written by events: **skill callus** (highest skill tier, shown on `examine`); **named scar** when a character survives an expedition at `HP < 15%`; **bond memory** when a party-mate dies. |
+| Life marks | Written by events: **skill callus** (highest skill tier, shown on `examine`); **named scar** when a character survives an expedition at `HP < 15%`; **bond memory** when a party-mate dies; **muster mark** **[NEW]** when a character returns after sailing as crew. |
+
+Names follow the grammar in [flavour §10.1](IronwoodWildsFlavour.md#101-personal-names). A persona outlives its Chronicle only as a **returning hand** ([§4.3](#43-renown--the-outfit-new)): name, origin, voice, habit, journal and life marks carry over; skills don't.
 
 ### 5.3 Journal
-Deterministic first-person journal composed from the character's `WorldEvent` history + persona. Zero LLM calls. The same event produces different lines per voice archetype.
+Deterministic first-person journal composed from the character's `WorldEvent` history + persona. Zero LLM calls. The same event produces different lines per voice archetype. Entries are dated in Wilds days and weeks derived from the logical clock, in the per-voice formats of [flavour §4.5](IronwoodWildsFlavour.md#45-counting-the-day).
 
 ### 5.4 Vitals, Needs & Equipment
 - **Health (0–100):** lost in expeditions (and bruised in raids). Restored by rest at the Hearth/Infirmary and poultices. **Health 0 on an expedition = dead for the Chronicle.** Needs decay never reduces Health.
@@ -463,7 +469,7 @@ Crew value scales with relevant skills, so trained marines are worth more than f
 - Characters `stageShipment` into the **Beacon stockpile** (raid-exposed unless vaulted; see [§12](#12-the-3-ring-hold--raids)).
 - On a scheduled world heartbeat (e.g. every **3 game-days**; accelerated in the Slice 0 demo), the Convoy sweeps the staged goods, awards Favor from the season's **rate table** plus rotating **Urgent Requisitions** (`1.5×–2×`), and posts a public Chronicle dispatch.
 - **The last Convoy** sails on Night-eve: a final sweep, then it embarks the roster ([§4.2](#42-the-dusk--the-night-new)).
-- Consignment categories: **materials** (timber by grade, iron, saltpetre), **arms & armour** (incl. feathered-hide, mossback and old-steel plate), **down & hides**, **medicine** (poultices), **live beasts** (need a staged cage), **salvage** (glass-stones, curios).
+- Consignment categories: **materials** (timber by grade, iron, saltpetre), **arms & armour** (incl. feathered-hide, mossback and old-steel plate), **down & hides**, **medicine** (poultices), **live beasts** (need a staged cage), **salvage** (glass-stones, curios, glyph sheets, Night pages).
 
 ### 10.5 Rival race
 The Rival's launch count (paced by its Myth Flag) is shown publicly next to the Households' combined count. **Bragging rights only**, with no mechanical effect.
@@ -524,9 +530,28 @@ All expedition sites are **instanced per delve**: no kill-stealing, no griefing.
 
 **Structure:** districts → blocks → buildings, each with a **depth** (distance in from the City edge). Outskirts sit in band 2 and the core in band 4 ([§7.1](#71-depth-bands)). Each building has:
 - a **hidden `trueArchetype`** (office, flats, school, car park, laundromat…), **designer/engine-only: never serialised to any client, API field, ID, or log a client can read** (fog rule; P7 means bots must not be able to cheat it);
-- an **observable feature list** in period terms (what scouts describe);
+- an **observable feature pool** in period terms (what scouts can describe), which may include a **sign** (a glyph string, often damaged) and pictograms ([flavour §7.6](IronwoodWildsFlavour.md#76-the-first-folk-themselves));
 - a **salvage table** keyed by `trueArchetype × depth`;
+- a **Steward presence** multiplier keyed by `trueArchetype` **[NEW]** (never serialised, like `trueArchetype`; players only see its effect on Alert);
 - the **district's local fauna** (which Beast Guise works there).
+
+**Decoding is a skill [NEW].** Players are expected to work out what buildings really are ([flavour §7.7](IronwoodWildsFlavour.md#77-in-on-the-joke)), so it has to pay:
+- **Each archetype has a distinct profile**, so reading the features well means better salvage and fewer losses. Profiles (all placeholders):
+
+| `trueArchetype` (Hidden) | Old steel | Glass-stones | Curios | Steward presence | Notes |
+| :--- | :---: | :---: | :---: | :---: | :--- |
+| Flats | **High** (kitchens) | Low | Medium | Normal | The steady earner. |
+| Shopping centre | Medium | **High** | **High** | **High** | Rich and crowded. |
+| Office block | Low | Low | **High** | Normal | Curios and little else. |
+| School | Low | Low | Medium (low value) | Low | Easy and cheap. |
+| Laundromat | Medium | — | Low | Low | Small, quick. |
+| Gym | **High** (bars, plates) | — | Low | Low | Heavy: carry capacity limits the haul. |
+| Hospital | Medium (trays, basins) | Low | **High** | **High** | Rich and dangerous. |
+| Car park | — | — | — | Low | Nothing to take, but a quiet way through: lower Alert gain on `MAP_ROUTE`. |
+| Transit station | Low | Low | Medium | Normal | Joins districts; good for routes. |
+
+- **Scouts see part of the picture.** A `SCOUT` reveals a seeded **subset** of the building's feature pool; better Ranging & Scouting, and a `REACH` inside, reveal more. So a building is decoded by inference from partial evidence, never read off a table.
+- Labels stay as wrong as ever ([§11.4](#114-scouting--map-labels)); profiles only reward players who read the features.
 
 **The map:** every Household receives the City's **street plan** at Chronicle start. Buildings start **unlabelled**.
 
@@ -543,7 +568,9 @@ All expedition sites are **instanced per delve**: no kill-stealing, no griefing.
 
 **City objectives:** `SCOUT(block)`, `REACH(building)`, `SALVAGE(building)`, `MAP_ROUTE(a→b)`, `OBSERVE` (Steward Habits research points).
 
-**Salvage:** old steel (→ Old-Steel Plate), glass-stones (high Convoy value, no other use), curios (Convoy value only). **No salvage item ever has a weapon or tool function.**
+**Salvage:** old steel (→ Old-Steel Plate), glass-stones (high Convoy value, no other use), curios (Convoy value only), glyph sheets ([§11.4](#114-scouting--map-labels)). **No salvage item ever has a weapon or tool function.**
+
+**The Night page [NEW].** Very rarely, a City `SCOUT` or `SALVAGE` brings out a **Night page** ([flavour §4.1](IronwoodWildsFlavour.md#41-the-day-and-the-night)): a curio-class find whose text is drawn from `stream("night-page", …)`. Per House, rare enough that most Houses never find one; no world-wide limit (nothing is contended, [§4.4](#44-worlds-houses--what-is-shared-new)). Finding one posts a public Chronicle rumour. It has curio Convoy value and no other effect.
 
 ### 11.4 Scouting & map labels
 - A completed `SCOUT` reveals each building's **observable features** to the Household and writes a **label** onto the Household's map.
@@ -551,6 +578,7 @@ All expedition sites are **instanced per delve**: no kill-stealing, no griefing.
 - Re-scouting by a different character may add a second label ("*The Prison* — or *A Counting-House*, says Mara").
 - Labels may leak as public Chronicle rumours ("*House Ashford reports a torture house in the eastern quarter*").
 - **No free-form player notes.** The map holds only scout labels and discovery names.
+- **Glyph sheets [NEW].** When a revealed feature includes a sign, the scout brings back a **glyph sheet**: the sign as a sequence of named glyph shapes (`["hook","ring","ring","ladder","bar","comb"]`), damaged glyphs marked unknown. The API only ever presents glyphs as shape names; decoded words are never serialised. Glyph sheets ship as salvage: the first sheet of a given sign a House sends each Chronicle earns a **scholars' bounty**, and repeats pay little (placeholders). Master Vell's letters answer them ([flavour §5.1](IronwoodWildsFlavour.md#51-recurring-voices)). No other mechanical effect.
 - **Rival traces [NEW].** The Rival delves the City too, but is never met there and leaves **no bodies** (tidy-up rule). A scout report may list Rival traces among a building's observable features: a half-scrubbed chalk mark in a Rival hand, a scrap of Rival-cut feathered cloak somewhere the Stewards haven't reached yet. Rival **labels** for City buildings reach the Chronicle as rumours, like other Houses' labels. Traces are drawn from `stream("rival-trace", …)` and have **no mechanical effect**.
 
 ### 11.5 First-discovery credit **[CHANGED]**
@@ -635,6 +663,7 @@ An **outpost** is a **claimed Site with a camp on it**: the Hold's reach into th
 - **Late joiners and rolling Chronicles:** whether a new Chronicle starts every week (which mostly removes the late-joiner problem), and whether a late House gets any catch-up ([§4.4](#44-worlds-houses--what-is-shared-new)).
 - **Several worlds per Chronicle**, choosing a harder stretch of coast with Renown, and several Landings to choose a Hold site from (stretches, [§4.4](#44-worlds-houses--what-is-shared-new)).
 - **Production chains** (fibre for cordage and sailcloth, pitch, tallow; the goods catalogue with refine edges): done last, once everything else is settled.
+- **Skill retention through Renown:** whether a returning hand can keep (or have *practised*) some skill over the Night, bought with Renown. Decided with A3, the skill curve against season length ([§4.3](#43-renown--the-outfit-new)).
 
 1. **Solo build failure:** do characters berthed on a failed solo hull return to the roster (current proposal), and can raiders damage a hull on the slipway?
 2. *(Resolved 2026-11-30: discovery gives a public credit and the procgen name stands; naming rights are a stretch goal, constrained builder only, never free text. [§11.5](#115-first-discovery-credit-changed).)*
@@ -643,7 +672,7 @@ An **outpost** is a **claimed Site with a camp on it**: the Hold's reach into th
 5. **Rivers vs. Slice 0:** Slice 0's `3×3` region ring has no boats. Do river edges and channel states enter in Phase 1, or later? **Outposts come after rivers either way** (decided 2026-11).
 6. **Calendar granularity:** is 1 real day ≈ 1 Wilds week right? It sets the channel re-roll cadence, the Convoy period and slip times in real hours ([§4.1](#41-the-wilds-year-new)).
 7. **Unfinished Yard hulls at the Night:** broken up with nothing paid (current proposal), or partial Renown to contributors? The keel-laying cutoff should make this rare.
-8. **Returning hands:** settlers go home every year, so players will ask why theirs never come back. Either (a) contracts run one year and settlers are paid off and scattered, or (b) an Outfit item re-hires a named settler: same persona, journal and life marks, skills reset to the origin baseline. That gives continuity in the prose and no extra power.
+8. *(Resolved 2026-11-30: option (b), returning hands: same persona, journal and life marks, skills reset to the origin baseline. Whether Renown can keep some skill over the Night is parked with A3 pacing. [§4.3](#43-renown--the-outfit-new).)*
 9. *(Resolved 2026-11: outposts strike and expeditions are recalled automatically; Left to the Night only by a confirmed late muster, [§4.2](#42-the-dusk--the-night-new).)*
 10. **House ship:** name (great cog / holk / nef), fitting catalogue, and whether a House can ever own more than one.
 11. **Heart-ironwood seasoning:** adopt the seasoning delay on the carrack mainmast line ([§10.1](#101-bill-of-materials)) or keep slip time as the only clock?
@@ -655,4 +684,4 @@ An **outpost** is a **claimed Site with a camp on it**: the Hold's reach into th
 
 **Decided (2026-11):** ironwood grades; feathered warm-blooded beasts (no torpor); indestructible, escalating Stewards; one City, outskirts in band 2; zero-control objective expeditions everywhere, scouting first; per-House lingering alert; solo builds all-or-nothing with a deadline at the Night; Rival race is bragging rights only; no free-form map notes; **a Chronicle is one Day (Thaw–the Dusk) ending at a fixed, published Night**; **Holds are built for the year (no masonry fortifications)**; **Renown is banked and spent on the Outfit, capped by hold space**; **solo builds need a Renown-bought slipway kit**; **solo hulls go on a permanent Fleet List**; **the House ship is the one thing that survives the Night (stretch)**; **outposts are claimed Sites with escalating Notice, raided non-lethally, and arrive after rivers**; **food is a House-level, bonus-only Table with ship's biscuit as an unlimited floor at the Hold; running out of rations away from home sends people home**; **every repeat order has a stop condition or stops after 36 h**; **five seasons (Thaw, Spring, Summer, Autumn, the Dusk) and no Winter**; **the keel is laid when the Keel line is filled, with per-class keel cutoffs; keels are old-growth, only the carrack mainmast is heart ironwood**; **one solo hull on a slipway at a time; no slipway limit at the Yard**; **outposts strike and expeditions are recalled for the last Convoy automatically**; **ironwood structures can be stripped for export**; **wild dens empty through the Dusk**; **the Rival in the City is traces only**; **the homecoming bonus stays, flat and near-universal, as a kindness to Houses that had a poor year**.
 
-**Decided (2026-11-30):** **one world per Chronicle for now, one stretch of coast, every player's House in it; several worlds later**; **one shared map with per-House knowledge; Sites are shared to find but claimed and worked per House, so nothing is contended (heart ironwood is scarce to find, unlimited once found)**; **the first discoverer gets a public credit, not naming rights (naming rights are a stretch, constrained builder only)**; **beasts breed from scratch each Chronicle and grow fast: a Thaw clutch is useful by the halfway point; beasts can die on expeditions and need training**; **the scoreboard ranks Renown earned this Chronicle, with category boards; it is also the GA fitness function**; **late joiners start at Thaw-state; leavers just stop**; **the fog rule: no seed, stream output or precomputed outcome is readable before the game reveals it**; **crew is free in the Dusk, on purpose**; **production chains are done last**; **every Hold is at the main Landing, in its own instance (several Landings are a stretch)**; **hull names are generated with no player choice; in the fiction the House's people name her**.
+**Decided (2026-11-30):** **one world per Chronicle for now, one stretch of coast, every player's House in it; several worlds later**; **one shared map with per-House knowledge; Sites are shared to find but claimed and worked per House, so nothing is contended (heart ironwood is scarce to find, unlimited once found)**; **the first discoverer gets a public credit, not naming rights (naming rights are a stretch, constrained builder only)**; **beasts breed from scratch each Chronicle and grow fast: a Thaw clutch is useful by the halfway point; beasts can die on expeditions and need training**; **the scoreboard ranks Renown earned this Chronicle, with category boards; it is also the GA fitness function**; **late joiners start at Thaw-state; leavers just stop**; **the fog rule: no seed, stream output or precomputed outcome is readable before the game reveals it**; **crew is free in the Dusk, on purpose**; **production chains are done last**; **every Hold is at the main Landing, in its own instance (several Landings are a stretch)**; **hull names are generated with no player choice; in the fiction the House's people name her**; **returning hands: a settler who went home or sailed can be re-hired with the same persona, journal and life marks, skills reset**; **the beasts winter in the City and those who stayed were tidied away (Hidden); the rare Night page is the one Stated trace**; **players are expected to decode the City: each true building type has its own salvage and Steward-presence profile, and scouts see only part of a building's features**; **First Folk signs are glyph sheets, a cipher players may crack, shown only as shape names**; **House names come from a constrained builder; honours on a House's arms are cosmetic rewards for Hall of Chronicles deeds**; **faith, oaths, law, name grammar, dates and the recurring NPC cast are in the flavour bible (§2.1–2.3, §4.5, §5.1, §7.6–7.7, §10.1–10.2)**.
