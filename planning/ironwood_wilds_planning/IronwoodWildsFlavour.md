@@ -326,7 +326,7 @@ Rules:
 - **The race with the Rival** is a matter of pride. Dispatches compare the season's launches, and nobody is paid for winning.
 
 ### 8.1 The House ship
-- A House that has built a great merchantman of its own (a **great cog†**) keeps her. She is the **one thing that outlasts the Night**, because she isn't there for it: she sails home before the ice and comes back with the Thaw.
+- A House that has built a great merchantman of its own (a **great cog†**) keeps her. She is the **one thing the House built that outlasts the Night**, because she isn't there for it: she sails home before the ice and comes back with the Thaw.
 - She anchors off the House's coast as its first hall and strongroom, so her people sleep aboard while the tents go up around everyone else's. Over the years she is fitted out: a shipwright's loft, a forge on deck, pens below, a deeper hold. She is too big for the rivers and never goes up them.
 - Her sailors are Homeland hands who come with the ship, not the House's settlers. *(Mechanics: [the House ship](IronwoodWildsMechanics.md#107-the-house-ship-stretch-new).)*
 
@@ -336,9 +336,17 @@ Rules:
 
 Each **Chronicle** is **one Day of the Wilds**, Thaw to the Night: a year of the Long War, with a fresh charter, a fresh stretch of coast, a fresh quarter of the City, and a fresh state of the war. **Myth Flags** describe that year: how hard the Rival is pushing, what the Homeland is short of, what is stirring in the interior, whether the Night comes early, and what the Dusk brings.
 
-The Night ends every Chronicle, and the Breaking wipes the coast clean. What a House carries forward is its name, heraldry and Hall of Chronicles, its **Fleet List**, its **House ship** if it has one, and its **standing with the Council** (Renown†). A House that delivered well is granted more of the next charter ship's hold: more hands, better tools, a hall frame instead of tents, and in time a slipway kit. The hold is only so big, though, so even the proudest House starts each year with mud on its boots. Its people and goods do not carry forward. *(Mechanics: [Renown & the Outfit](IronwoodWildsMechanics.md#43-renown--the-outfit-new).)*
+The Night ends every Chronicle, and the Breaking wipes the coast clean. What a House carries forward is its name, heraldry and Hall of Chronicles, its **Fleet List**, its **House ship** if it has one, its **retinue**, and its **standing with the Council** (Renown†). Standing is spent like coin, and the Council keeps the accounts. A House that delivered well is granted more of the next charter ship's hold: more hands, better tools, a hall frame instead of tents, copies of the Arsenal's pattern-books, and in time a slipway kit. Over the years it earns **charter rights** too: its own records office, a trade its recruits are drilled in, a clerk at the Council who answers its letters faster. The hold is only so big, though, so even the proudest House starts each year with mud on its boots. Its goods and buildings do not carry forward. *(Mechanics: [Renown](IronwoodWildsMechanics.md#43-renown-changed).)*
 
-**Returning hands.** Everyone goes home on the last Convoy, and a House may write for a settler by name the next year: the same person, with their journal, their scars and their memories, swearing a new oath on salt for a new Day. They come back out of practice, because what they learned in the Wilds was learned on ground the Breaking has since scoured away. A settler who sailed as crew can come back too, with a muster to talk about. The dead and those left to the Night never do. *(Mechanics: [returning hands](IronwoodWildsMechanics.md#43-renown--the-outfit-new).)*
+**Letters to the Council.** A House need not wait for the Night to spend its standing. A letter goes home on one Convoy, and the answer comes out on the next: pattern-books, a crate of Arsenal tools, a retainer sent for by name. The clerks charge for haste, and whatever comes out still has to fit in the tonnage the charter allows. *(Mechanics: [Council requests](IronwoodWildsMechanics.md#432-two-spending-windows-new).)*
+
+**Forerunners.** Before the Houses sail, the Council's pilot boats go out to sound the Breaking, and a House with standing can put a few of its own people aboard. They are on the beach to meet the charter ship with the tents up and the fire lit. They are pilots' guests, not explorers: whatever they find is the House's to use, but nobody credits a discovery to a pilot boat. *(Mechanics: [Forerunners](IronwoodWildsMechanics.md#433-the-outfit).)*
+
+**The retinue.** Everyone goes home on the last Convoy, and over the Night a House keeps a few of its people **on retainer**: named settlers on the House's roll who winter at home and sail again in the Thaw, each swearing a new oath on salt for a new Day. They come back **out of practice**, because what they learned in the Wilds was learned on ground the Breaking has since scoured away. But the hands remember, and within days they are themselves again. The best of them are expensive: a master sawyer knows what she is worth, and so does every House that wants her. A settler who sailed as crew can be kept too, with a muster to talk about.
+
+**Returning hands.** A House may also write for anyone who served it before and is not on its roll: the same person, with their journal, their scars and their memories, but starting again from what they knew at home.
+
+**Legacies.** The dead and those left to the Night never come back. What they leave is a **legacy**: their notes, their tools, and an apprentice who worked at their elbow and now knows part of what they knew. *(Mechanics: [the Retinue](IronwoodWildsMechanics.md#58-the-retinue-new).)*
 
 ---
 
@@ -405,6 +413,12 @@ Change a name here first, then sweep both documents.
 | Thaw floods that wipe the coast | **the Breaking** | Working† |
 | Final sailing home | **the last Convoy** | Final |
 | Renown-bought starting kit | **the Outfit** | Working† |
+| Settlers kept between Chronicles | **the Retinue** (on the House's **roll**; one is a **kept hand**) | Working† |
+| What keeping one costs | **retainer's fee** | Working† |
+| Mid-Chronicle Renown purchase | **Council request** (in the fiction, a *letter to the Council*) | Working† |
+| Permanent Renown perks | **charter rights** | Working† |
+| Pre-done Thaw work | **Forerunners** | Working† |
+| What the dead pass on | **legacy** (to an **apprentice**) | Working† |
 | Permanent register of solo hulls | **the Fleet List** | Working† |
 | A House's own merchantman | **great cog** (alt. *holk*, *nef*) | Working† |
 | Worked camp away from the Hold | **outpost** (kinds: felling camp, diggings, weir, farmstead, grazing run, saltpetre works) | Working† |
@@ -435,5 +449,5 @@ Change a name here first, then sweep both documents.
 3. *(Resolved 2026-11-30: keep* the Council, the Arsenal *and* factors *as generic names. [§2](#2-the-homeland).)*
 4. *(Resolved 2026-11-30: yes, grim land and lovely beasts is the tone. [§1](#1-tone--era).)*
 5. *(Resolved 2026-11-30, with 7: the beasts winter in the City's warm halls (Hidden). [§4.1](#41-the-day-and-the-night).)*
-6. *(Resolved 2026-11-30: returning hands, with the same persona, journal and life marks, and skills reset. [§9](#9-chronicles-seasons-in-the-fiction).)*
+6. *(Resolved 2026-11-30: returning hands, with the same persona, journal and life marks, and skills reset. Extended 2026-12-04: settlers kept on the House's retinue keep their skills, out of practice for a few days. [§9](#9-chronicles-seasons-in-the-fiction).)*
 7. *(Resolved 2026-11-30, with 5: those who wintered followed the beasts into the City and were tidied away (Hidden). The one Stated trace is the rare Night page. [§4.1](#41-the-day-and-the-night).)*

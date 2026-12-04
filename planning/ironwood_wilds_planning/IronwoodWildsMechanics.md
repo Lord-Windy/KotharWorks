@@ -10,7 +10,7 @@
 
 ## 1. Game Shape
 
-A persistent, online, text-based colonisation simulation played over `POST /api/v1/commands` + SSE by humans, scripted bots, and (Phase 2) evolved genetic agents. A player runs one **Household**: a roster of mortal characters working a Hold on a procedurally generated continent, exporting goods and ships to an off-map Homeland in return for **Supply Favor**, and earning **Renown†** that carries into the next season. A season (**Chronicle**) is one **Day** of the Wilds, a habitable year from Thaw to the Dusk, and it ends on a fixed date when **the Night** falls ([§4](#4-season-structure-chronicles-changed)).
+A persistent, online, text-based colonisation simulation played over `POST /api/v1/commands` + SSE by humans, scripted bots, and (Phase 2) evolved genetic agents. A player runs one **Household**: a roster of mortal characters working a Hold on a procedurally generated continent, exporting goods and ships to an off-map Homeland in return for **Supply Favor**, and earning **Renown†**, the House's standing with the Council. Renown is spent during a Chronicle and between them, on the people the House keeps, the kit it brings and the rights it holds ([§4.3](#43-renown-changed)). Skills live in people, so the settlers a House keeps on its **Retinue** carry their skills from one Chronicle to the next ([§5.8](#58-the-retinue-new)). It is an incremental game on a small scale: each year leaves a House a little stronger, with diminishing returns (P11). A season (**Chronicle**) is one **Day** of the Wilds, a habitable year from Thaw to the Dusk, and it ends on a fixed date when **the Night** falls ([§4](#4-season-structure-chronicles-changed)).
 
 ## 2. Design Pillars
 
@@ -19,13 +19,14 @@ A persistent, online, text-based colonisation simulation played over `POST /api/
 | **P1** | **Patient Hands, Living People** | **Zero behavioural autonomy.** When a queue empties the character is `IDLE_PATIENT` forever: no wandering, no consuming stock. Personality affects **prose only**, never durations, yields or obedience. *Standing orders the player sets (repeat orders, the ration order) are orders, not autonomy* **[NEW]**. |
 | **P2** | **Multi-Character Clipboard Rhythm** | A Household starts with 3–4 characters and grows to 12–20. Each holds `1 active + 5 pending` timed actions. |
 | **P3** | **Real Offline Progress & Walk-Away Safety** | Actions resolve in logical time whether or not the player is connected. Needs are speed/yield **modifiers only**; nothing dies from neglect: not characters, and not penned beasts **[NEW]**. |
-| **P4** | **Mortal Skills × Household Tech** | Skill XP lives on characters; Tech unlocks and Buildings live on the Household. A character's death (or departure) loses their skills, never the Household's tech. |
+| **P4** | **Skills Live in People, Tech Lives in the Year** **[CHANGED]** | Skill XP lives on characters and carries across Chronicles with the people a House keeps on its **Retinue**, rusting a little each Night ([§5.8](#58-the-retinue-new)). Tech unlocks and Buildings live on the Household for one Chronicle. A death loses the character and most of their skill (a **legacy** share passes to an apprentice), never the Household's tech. |
 | **P5** | **Asymmetric Violence, Zero PvP** | Players never attack, steal from or trade with each other. Hold and **outpost** raids are NPC, foreshadowed and **non-lethal**: they drive people off and ruin things, nothing more. Expeditions are opt-in and **lethal for the season**. |
 | **P6** | **Watchable Rumours & Shared Chronicle** | No chat. The world speaks through the public **Chronicle Wire**: milestones, launches, and fogged rumours. |
 | **P7** | **The API Is the Game** | Humans, bots and GAs drive the identical command + SSE contract. |
 | **P8** | **Deeper Is Richer, Riskier** **[NEW]** | Resource quality, beast size, salvage value and threat all scale with depth: **band** in the Wilds, **district depth** in the City. |
 | **P9** | **Shared Ships, Separate Holds** **[NEW]** | The only cooperation between players is contributing to shared **Yard** builds. Contributions are one-way and never transfer goods between Households. |
 | **P10** | **Set It and Watch It** **[NEW]** | Expeditions are **zero-control** once they leave: you choose the party, the objectives and the doctrine, then read what happened. |
+| **P11** | **Incremental, with a Ceiling** **[NEW]** | Every Chronicle leaves a House a little stronger: Renown buys people, papers and rights that carry forward. Every route has **diminishing returns** ([§4.3.5](#435-price-rules-diminishing-returns-new)), and the charter hold caps what one House can bring, so a veteran House is better equipped and better staffed, **never out of reach**. Bots are benchmarked from a zero-Renown start. |
 
 ### 2.1 The fog rule [NEW]
 Everything in a world derives from `WorldSeed` streams, and a lot is decided ahead of time (expedition outcomes at departure, channel states per week, raid rolls per heartbeat). P7 means a bot sees exactly what a human sees, so the rule is:
@@ -62,8 +63,8 @@ The engineering home of this rule is the projection layer ([Web §3](04-WebInter
                               │
                      Favor → recruits → train → (work | garrison | expedition | sail as crew)
                      Food  → the Table → work-speed bonus; provisions for hulls [NEW]
-                     Renown → banked → spent in the Night on next Chronicle's Outfit
-                              (starting kit, slipway kits, House ship fittings)
+                     Renown → banked → spent mid-Chronicle on Council requests (papers, kept hands, kit)
+                              and in the Night on the Retinue, the Outfit and charter rights
 
    SEASON (~4 weeks)    Thaw → Spring → Summer → Autumn → Dusk (last Convoy) → the Night (reset)
 ```
@@ -75,10 +76,11 @@ The game is played in **check-ins**, not sessions. Every system should hand the 
 | :--- | :--- | :--- |
 | Minutes–hours | **Action** | A batch completes → yield, XP, journal line. |
 | Hours (≤ 36 h) | **Repeat order** | Runs while the player is away and stops on its condition ([§5.6](#56-queues--repeat-orders-new)). Stopping raises an idle alert. |
-| 5–15 min, 2–4× a day | **Check-in** | **Read:** journals, raid reports, expedition chronicles, idle alerts. **Fix:** restock, swap tools, set the Table. **Decide:** hold or pull each outpost? Supply run? Expedition? Stage the Convoy? Contribute to the Yard? **Set** repeat orders and walk away. |
+| 5–15 min, 2–4× a day | **Check-in** | **Read:** journals, raid reports, expedition chronicles, idle alerts. **Fix:** restock, swap tools, set the Table. **Decide:** hold or pull each outpost? Supply run? Expedition? Stage the Convoy? Contribute to the Yard? Spend Renown on a Council request? **Set** repeat orders and walk away. |
 | Days | **Outpost lifecycle** | Found → work → Notice climbs → pull out or lose it ([§12.5](#125-outposts-new)). |
 | ~7 days | **Season** | Plumage, channel states, crop timing, keel cutoffs. |
-| ~4 weeks | **Chronicle** | The Dusk → last Convoy → the Night → Outfit. |
+| ~4 weeks | **Chronicle** | The Dusk → last Convoy → the Night → Retinue, Outfit, charter rights. |
+| Chronicles | **Career** **[NEW]** | Kept hands level up across years; lifetime Renown and charter rights build up ([§5.8](#58-the-retinue-new), [§6.1](#61-the-career-curve-new)). |
 
 Repeat orders should be tuned (mostly by tool durability and input stock) to run for **roughly a night's sleep**, so an evening check-in carries the House to the morning one.
 
@@ -117,38 +119,93 @@ Five playable seasons, then the Night. **There is no Winter** **[CHANGED]**: the
   - **Outposts strike.** Each outpost's posted characters drop their orders at the last moment that still lets them walk home before the last Convoy (worked out from the river-graph distance; everyone knows the date). They carry what their packs hold; the rest of the outpost stock is left. Haul trips and anyone else away from the Hold do the same.
   - **Expeditions are recalled.** Every expedition carries an automatic **Convoy recall**: at the last beat that still lets the march home make the last Convoy, the party abandons its remaining objectives and turns for home. This is part of the deterministic resolution at departure, like the Retreat Gambit.
 - **Left to the Night:** only by choice. An expedition mustered so late that even the march out and back can't make the last Convoy shows a plain warning at muster (*"they will not be back before the last Convoy"*) and needs confirming. Those characters leave the roster as `LEFT_TO_THE_NIGHT` ([§5.5](#55-leaving-the-roster-changed)).
-- **Homecoming:** a House whose whole roster is aboard the last Convoy earns a small, **flat** Renown bonus ([§4.3](#43-renown--the-outfit-new)). With automatic strikes and recalls nearly every House earns it, **on purpose**: it is a kindness, so a House that had a bad year still banks something toward its next Outfit. It doesn't scale with performance, so it matters most to the Houses that earned least. Only a confirmed late muster ([Left to the Night](#42-the-dusk--the-night-new)) forfeits it.
+- **Homecoming:** a House whose whole roster is aboard the last Convoy earns a small, **flat** Renown bonus ([§4.3](#43-renown-changed)). With automatic strikes and recalls nearly every House earns it, **on purpose**: it is a kindness, so a House that had a bad year still banks something toward its next Outfit. It doesn't scale with performance, so it matters most to the Houses that earned least. Only a confirmed late muster ([Left to the Night](#42-the-dusk--the-night-new)) forfeits it.
 - **Hulls:** a hull of any kind launches only if its keel was laid in time ([§10.1](#101-bill-of-materials)). An unlaunched solo hull fails at the Night ([§10.3](#103-solo-builds-challenge)); an unlaunched Yard hull is broken up ([§10.2](#102-the-yard-shared)).
 - **P3 still holds.** An offline player loses nothing at the Night that the reset wasn't going to take anyway. `LEFT_TO_THE_NIGHT` changes only the record (Memorial Roll instead of homecoming) and forfeits the homecoming bonus.
-- **During the Night:** the world is archived, the Hall of Chronicles is published, and Houses spend Renown on their next **Outfit**. The new Chronicle boots at Thaw.
+- **During the Night:** the world is archived, the Hall of Chronicles is published, and Houses settle their **Retinue**, buy **charter rights** and pack their next **Outfit** ([§4.3](#43-renown-changed)). The new Chronicle boots at Thaw.
 
-### 4.3 Renown & the Outfit [NEW]
-> **Principle agreed (2026-11):** Renown is banked across Chronicles and spent on what the House brings to the next one. Costs, sizes and the full catalogue are still placeholders.
+### 4.3 Renown **[CHANGED]**
+> **Decided (2026-12-04):** Renown is a currency a House spends **both during a Chronicle and between them** ([workingQuestions A3](workingQuestions.md)). The game is balanced around it: Renown buys the people, papers, kit and rights that carry a House from one year to the next, with diminishing returns on every route (P11). Costs, sizes and the full catalogue are still placeholders.
 
-Doing well should matter beyond one season.
-- **Renown†** is a per-House **currency earned during a Chronicle**, **banked** across resets and **spent** during the Night. Proposed sources: ship launches (solo launches especially), Convoy Favor totals, deep City objectives completed, heart ironwood felled, mossbacks taken, the flat **homecoming** bonus (a floor for Houses that had a poor year, [§4.2](#42-the-dusk--the-night-new)), and a small, **capped** **well-kept House** bonus for days spent at *Good table* or better ([§5.7](#57-food--the-table-new)). Food never converts to Renown in any other way.
-- **Lifetime Renown** (total ever earned, never reduced by spending) is the House's standing with the Council. It grows the charter hold by small, capped steps.
-- **The Outfit.** Each House sails out at Thaw on a charter ship whose **hold has fixed capacity** (*hold space*). Every Outfit item costs **Renown + hold space**. The hold is the fairness cap: a veteran House starts *better equipped*, not *out of reach*. Bots are benchmarked from a zero-Renown, base-hold start.
+Doing well should matter beyond one season, and it should compound, slowly.
+
+#### 4.3.1 Earning & the three ledgers
+- **Renown†** is a per-House **currency earned during a Chronicle**. Proposed sources: ship launches (solo launches especially), Convoy Favor totals, deep City objectives completed, heart ironwood felled, mossbacks taken, the flat **homecoming** bonus (a floor for Houses that had a poor year, [§4.2](#42-the-dusk--the-night-new)), and a small, **capped** **well-kept House** bonus for days spent at *Good table* or better ([§5.7](#57-food--the-table-new)). Food never converts to Renown in any other way.
+- Every House keeps three numbers:
+
+| Ledger | Changes by | Used for |
+| :--- | :--- | :--- |
+| **Banked** | + earned, − spent | Spending, at any time ([§4.3.2](#432-two-spending-windows-new)). Carries across Chronicles. |
+| **Lifetime** | + earned; never reduced | **Standing** with the Council. It grows the **charter hold** and the **Retinue roll** by small, capped steps ([§5.8](#58-the-retinue-new)), and the dearer items need standing as well as Renown (a Great Slipway kit, Tier IV papers). |
+| **This Chronicle** | + earned; spending never reduces it | The scoreboard ([§4.5](#45-the-hall-of-chronicles-scoreboard-new)). |
+
+- **Renown and Favor do different jobs.** *Favor* is this year's credit with the Yard factor: it buys recruits and dies with the Chronicle. *Renown* is the House's standing with the Council: it buys what only standing can get (named veterans, Council papers, warrants, rights), and it lasts. Neither buys the other ([§4.3.5](#435-price-rules-diminishing-returns-new)).
+
+#### 4.3.2 Two spending windows [NEW]
+1. **The Night** (between Chronicles) is the main market, at **list price**:
+   - the **Retinue**: which settlers to keep, and which to bring ([§5.8](#58-the-retinue-new));
+   - the **Outfit**: what the charter ship carries out at Thaw ([§4.3.3](#433-the-outfit));
+   - **charter rights**: small permanent perks ([§4.3.4](#434-charter-rights-new));
+   - **House ship fittings** ([§10.7](#107-the-house-ship-stretch-new)).
+2. **During the Chronicle: Council requests [NEW].** A House can spend banked Renown at any time with a `requestFromCouncil` command. The request is paid when it is placed and **arrives on the next Convoy** ([§10.4](#104-consignments-the-convoy)), so it fits the check-in rhythm and needs no live attention (P3). A House can request:
+   - **Council papers** for any Tech node ([§9](#9-household-tech-tree-changed));
+   - a **kept hand sent for**: a Retinue settler who stayed home at Thaw ([§5.8](#58-the-retinue-new));
+   - most **Outfit items** (tools, a teg clutch, a boat in frame, even a slipway kit). Forerunners only make sense at Thaw and can't be requested.
+   - Requests cost a **premium** over list price (placeholder ×1.5) and draw on the **same hold allowance** as the Outfit. The charter hold is the House's **tonnage for the year**, and what wasn't loaded at Thaw can be called out later. Planning at the Night is cheaper; a request buys flexibility.
+   - One request can be in transit at a time (more with *Factor's ledger*, [§4.3.4](#434-charter-rights-new)). No request can be placed after the last Convoy's staging cutoff, and keel cutoffs still apply to anything a request delivers.
+
+#### 4.3.3 The Outfit
+- Each House sails out at Thaw on a charter ship whose **hold has fixed capacity** (*hold space*), set by standing. Every Outfit item costs **Renown + hold space**. The hold is the fairness cap: a veteran House starts *better equipped*, not *out of reach*. Bots are benchmarked from a zero-Renown, base-hold start with an empty Retinue.
 - **Outfit items are consumed by the Chronicle** and lost to the Night like everything else, unless they are fitted to a House ship ([§10.7](#107-the-house-ship-stretch-new)).
 
 | Outfit item (examples) | Effect | Hold space |
 | :--- | :--- | :---: |
+| **Kept hand** **[NEW]** | A Retinue settler sails with the House, with their skills. Costs the **retainer's fee** ([§5.8](#58-the-retinue-new)). | Medium (a berth) |
+| **Returning hand** | A settler from an earlier Chronicle who isn't on the Retinue roll, with skills reset to the origin baseline. Takes one of the charter's starting places rather than adding one. | — |
 | Pre-cut hall frame | Start with a Timber Hall instead of charter-issue tents. | Large |
 | Arsenal tools | Starting tools one tier up. | Small |
 | Teg clutch | 2–3 eggs ready to imprint. | Small |
 | River pilot | One starting settler gets a Rivercraft head start (an otherwise normal character). | Medium |
 | Extra settler | +1 starting character (needs a bed). | Medium |
-| **Returning hand** **[NEW]** | One starting settler is a named settler from an earlier Chronicle (below). Takes one of the charter's starting places rather than adding one. | — |
-| Council papers | One Tier I Tech node pre-researched. | Small |
+| **Council papers** **[CHANGED]** | One Tech node pre-researched, at **any tier**. Price and the standing needed rise steeply with tier ([§9](#9-household-tech-tree-changed)). | Small |
 | Boat in frame | A punt or keelboat ready to assemble at Thaw. | Medium / Large |
 | **Slipway kit** | Master shipwright's chest, launching ways and the Arsenal's warrant. Lets the House build a **Slipway** and declare solo galleys and cogs ([§10.3](#103-solo-builds-challenge)). | **Very large** |
-| **Great Slipway kit** | As above, for carracks. | **Most of the hold** |
+| **Great Slipway kit** | As above, for carracks. Needs standing as well as Renown. | **Most of the hold** |
+| **Forerunners** **[NEW]** | Work done ahead, delivered as a **finished state at Thaw** (below). | Small–Medium |
 
+- **Forerunners [NEW]** *(decided 2026-12-04).* In the fiction, a few of the House's people go ahead on the pilot boats that sound the Breaking ([flavour §9](IronwoodWildsFlavour.md#9-chronicles-seasons-in-the-fiction)). In play, every House still lands at the same Thaw tick, and a Forerunner item gives a **fixed, pre-done result** instead of extra time. Examples (placeholders):
+  - *Camp pitched:* tents up and the Hearth lit at tick zero.
+  - *Ground cleared:* a Sawpit or Charcoal Pit-Kiln already standing.
+  - *Pilot's soundings:* the first week's channel states on the band 0–1 edges out of the Landing.
+  - *Survey of the near woods:* one band-0 Site already scouted.
+  - **Guardrails:** forerunners never earn **discovery credit** (a Site they reveal counts as scouted, not discovered) and never reveal anything beyond band 1, so nobody can buy first place on the Discovery board. Every result is a deterministic state, so the calendar is the same for everyone and bots can price it.
 - **Solo building is a multi-Chronicle goal.** A slipway kit costs more Renown than a single good season earns, and it crowds the rest of the hold. A House saves up, then spends a lean year building alone.
-- **Returning hands [NEW]** *(decided 2026-11-30)*. A House can re-hire a settler who served it in an earlier Chronicle and **went home** on the last Convoy or **`SAILED`** as crew. `DIED` and `LEFT_TO_THE_NIGHT` characters can never return. The returning hand keeps their **persona, journal and life marks** (a `SAILED` hand gains a muster mark naming the hull) and comes back with **skills reset to the origin baseline**: continuity in the prose, no extra power. The point is attachment: without it, every character a player cares about is gone every four weeks ([flavour §9](IronwoodWildsFlavour.md#9-chronicles-seasons-in-the-fiction)).
-  - *Parked with A3 (pacing):* whether Renown can also keep some skill over the Night (a settler who *practised* at home). Decide when the skill curve is designed against the season length.
-- **Carried over:** House name, arms and **honours** ([flavour §2.3](IronwoodWildsFlavour.md#23-houses-names--heraldry)), saved Doctrine blueprints, Hall of Chronicles records and epitaphs, **banked and lifetime Renown**, the **Fleet List** ([§10.3](#103-solo-builds-challenge)), the **House ship** with its fittings ([§10.7](#107-the-house-ship-stretch-new)), and the **personas of settlers eligible to return**.
-- **Never carried over:** characters (except as returning hands), skills, goods, buildings, beasts, Tech, unused Outfit items.
+
+#### 4.3.4 Charter rights [NEW]
+**Permanent perks**, bought at the Night and kept across Chronicles: the incremental layer. Each right has a few **tiers**, each steeply dearer than the last, and the top tier is a hard cap. Examples (all placeholders):
+
+| Right | Per tier | Tiers |
+| :--- | :--- | :---: |
+| **Records office** | Tech nodes the House researched in an earlier Chronicle research faster (placeholder −15% per tier). *The House remembers how.* | 3 |
+| **House trade** | The House names one skill as its trade. Recruits arrive with a head start in it (+2 levels per tier, on top of their origin). | 3 |
+| **Apprenticeship** | A larger **legacy** share passes on when a settler dies ([§5.8](#58-the-retinue-new)). | 2 |
+| **Long roll** | +1 place on the Retinue roll beyond what standing gives ([§5.8](#58-the-retinue-new)). | 3 |
+| **Factor's ledger** | One more Council request in transit at a time ([§4.3.2](#432-two-spending-windows-new)). | 2 |
+
+- **Guardrails** (as for House ship fittings, [§10.7](#107-the-house-ship-stretch-new)): rights **save time and add convenience**. They never multiply yields, Favor rates or Renown rates, and none turns Renown into Favor.
+
+#### 4.3.5 Price rules: diminishing returns [NEW]
+Renown compounds, so every way of spending it has a brake:
+1. **The hold caps the year.** Kept hands, Outfit items and Council requests all draw on one hold allowance per Chronicle, which standing grows in small, capped steps.
+2. **Repeats get dearer.** Each further copy of the same item in one Chronicle costs more (placeholder ×1.5, compounding): the second set of papers is dearer than the first.
+3. **Skill costs more than it gives.** The retainer's fee rises faster with skill than skill's benefit does ([§5.8](#58-the-retinue-new), [§6.1](#61-the-career-curve-new)), so a Retinue of masters is a luxury.
+4. **Rights are few and capped** ([§4.3.4](#434-charter-rights-new)).
+5. **Late costs more.** Council requests carry a premium over Night prices ([§4.3.2](#432-two-spending-windows-new)).
+6. **Arbitrage guard.** Nothing bought with Renown turns into Favor faster than playing, and **no purchase pays back its price within the Chronicle it is bought**. Payback should take a Chronicle or more, and lengthen as a House buys more (placeholder targets; check with the Sample Chronicle, [workingQuestions E2](workingQuestions.md); [§13](#13-open-mechanical-questions) Q18).
+
+#### 4.3.6 What carries over
+- **Carried over:** House name, arms and **honours** ([flavour §2.3](IronwoodWildsFlavour.md#23-houses-names--heraldry)), saved Doctrine blueprints, Hall of Chronicles records and epitaphs, **banked and lifetime Renown**, the **Retinue** with its skills (rusted, [§5.8](#58-the-retinue-new)), **charter rights**, the record of **Tech researched** (for *Records office*), the **Fleet List** ([§10.3](#103-solo-builds-challenge)), the **House ship** with its fittings ([§10.7](#107-the-house-ship-stretch-new)), and the **personas of settlers eligible to return**.
+- **Never carried over:** goods, buildings, beasts, Tech unlocks, unused Outfit items. Characters carry over only on the Retinue (with skills) or as returning hands (without).
 
 ### 4.4 Worlds, Houses & what is shared [NEW]
 > **Decided (2026-11-30).**
@@ -189,7 +246,8 @@ Doing well should matter beyond one season.
 ### 4.5 The Hall of Chronicles (scoreboard) [NEW]
 > **Decided (2026-11-30).** Placement categories beyond the main ranking are placeholders.
 
-- **The main ranking is Renown earned this Chronicle** (not banked Renown, not lifetime Renown), so a veteran House's savings don't count toward this year's place. The flat homecoming bonus is in every House's total, so it never changes the order.
+- **The main ranking is Renown earned this Chronicle** (not banked Renown, not lifetime Renown), so a veteran House's savings don't count toward this year's place. The flat homecoming bonus is in every House's total, so it never changes the order. Spending never reduces it.
+- **Veteran Houses [NEW]** *(proposal, 2026-12-04).* With a Retinue carrying skill across years (P11), a veteran House will out-earn a new one. The main ranking is therefore also shown **by standing**, in a few bands of lifetime Renown (working names: *New Charter*, *Chartered House*, *Old House*), so a first-year House is ranked against first-year Houses. The overall ranking stays. See [§13](#13-open-mechanical-questions) Q17.
 - **Category boards**, each with its own leader:
   - **Ships:** hulls launched alone, and Yard shares by weight.
   - **Timber:** ironwood felled, by grade (heart ironwood separately).
@@ -199,7 +257,7 @@ Doing well should matter beyond one season.
   - **Discovery:** Sites and buildings first discovered.
 - **Honours [NEW]:** leading a category board at the Night, or a first deed (first hull built alone, first heart ironwood felled, first mossback taken), adds an **honour** to the House's arms ([flavour §2.3](IronwoodWildsFlavour.md#23-houses-names--heraldry)). Honours are cosmetic and permanent. Which board or deed earns which honour is a placeholder.
 - **Live and archived.** The scoreboard is public and updates during the Chronicle (from the same events the Chronicle Wire publishes, so it reveals nothing the wire doesn't). At the Night it is frozen into the Hall of Chronicles, per Chronicle and per world.
-- **Phase 2 fitness function:** a GA's fitness is the same number as the main ranking, **Renown earned in one Chronicle** from a zero-Renown, base-hold start ([§4.3](#43-renown--the-outfit-new)).
+- **Phase 2 fitness function:** a GA's fitness is the same number as the main ranking, **Renown earned in one Chronicle** from a zero-Renown, base-hold start with an empty Retinue ([§4.3](#43-renown-changed)). A **career fitness** (Renown over several Chronicles, Retinue and rights included) is a later variant.
 
 ---
 
@@ -209,7 +267,7 @@ Doing well should matter beyond one season.
 Characters execute only queued actions. No refusals, no mood rolls, no autonomous consumption. Repeat orders ([§5.6](#56-queues--repeat-orders-new)) and the ration order ([§5.7](#57-food--the-table-new)) are player orders and don't break this.
 
 ### 5.2 Persona (`CharacterPersona`)
-Seeded from `(WorldSeed, entitySeq)` at creation. Mechanical effects are limited to:
+Seeded from `(WorldSeed, entitySeq)` when the character is first created, then **stored with the House** **[CHANGED]**: a kept hand or returning hand has the same persona in every later world, never re-derived from the new seed. Mechanical effects are limited to:
 
 | Field | Mechanical effect |
 | :--- | :--- |
@@ -217,9 +275,9 @@ Seeded from `(WorldSeed, entitySeq)` at creation. Mechanical effects are limited
 | Origin | +Lv. 2–4 head start in **one** signature skill; origin nouns in journal. |
 | Voice archetype (`STOIC`, `WRY`, `GRIM`, `SUPERSTITIOUS`, `EARNEST`, `METICULOUS`) | None on outcomes. Drives prose, rumour belief, and **City map labels** ([§11.4](#114-scouting--map-labels)). |
 | Habit facet | None (prose). |
-| Life marks | Written by events: **skill callus** (highest skill tier, shown on `examine`); **named scar** when a character survives an expedition at `HP < 15%`; **bond memory** when a party-mate dies; **muster mark** **[NEW]** when a character returns after sailing as crew. |
+| Life marks | Written by events: **skill callus** (highest skill tier, shown on `examine`); **named scar** when a character survives an expedition at `HP < 15%`; **bond memory** when a party-mate dies; **muster mark** **[NEW]** when a character returns after sailing as crew; **service mark** **[NEW]** for each Chronicle served from the Retinue; **bond memory** naming the master when a character receives a legacy ([§5.8](#58-the-retinue-new)). |
 
-Names follow the grammar in [flavour §10.1](IronwoodWildsFlavour.md#101-personal-names). A persona outlives its Chronicle only as a **returning hand** ([§4.3](#43-renown--the-outfit-new)): name, origin, voice, habit, journal and life marks carry over; skills don't.
+Names follow the grammar in [flavour §10.1](IronwoodWildsFlavour.md#101-personal-names). A persona outlives its Chronicle on the **Retinue** (skills kept, rusted) or as a **returning hand** (skills reset) ([§5.8](#58-the-retinue-new)). Name, origin, voice, habit, journal and life marks carry over either way.
 
 ### 5.3 Journal
 Deterministic first-person journal composed from the character's `WorldEvent` history + persona. Zero LLM calls. The same event produces different lines per voice archetype. Entries are dated in Wilds days and weeks derived from the logical clock, in the per-voice formats of [flavour §4.5](IronwoodWildsFlavour.md#45-counting-the-day).
@@ -238,7 +296,7 @@ Deterministic first-person journal composed from the character's `WorldEvent` hi
 | `SAILED` **[NEW]** | Berthed as crew on a launched hull ([§10](#10-ships-new)). | **Muster Roll**: hull name, berth (e.g. *crossbowman, starboard castle*), final journal line. |
 | `LEFT_TO_THE_NIGHT` **[NEW]** | On an expedition knowingly mustered too late to make the last Convoy ([§4.2](#42-the-dusk--the-night-new)). Outposts and ordinary expeditions come home automatically. | **Memorial Roll**, like `DIED`, with a Night epitaph (*"Last seen poling upriver, three days before the ice"*). |
 
-Any exit frees a bed and loses the character's skills (P4). Going home on the last Convoy at Chronicle end is not an exit; everyone's skills are lost at the reset anyway.
+Any exit frees a bed. `DIED` and `LEFT_TO_THE_NIGHT` lose the character for good, and their skills with them, except for the **legacy** share that passes to an apprentice ([§5.8](#58-the-retinue-new)). A `SAILED` settler keeps their skills and can be kept on the Retinue at the Night like anyone who went home. Going home on the last Convoy is not an exit.
 
 ### 5.6 Queues & Repeat Orders [NEW]
 A queue slot holds either a **batch count** (`1..10`) or a **repeat order**: the same action, run again and again.
@@ -272,13 +330,46 @@ A queue slot holds either a **batch count** (`1..10`) or a **repeat order**: the
 - **One House, one Table.** There is no per-character morale. Personality only changes how each character *writes about* the Table (P1).
 - The Table **never** affects obedience, health or survival. It only shortens durations.
 - **Away from the Hold, biscuit has to be carried.** Outposts and expeditions run on **rations** they take with them (biscuit or better). **When rations run out, the people come home**: an outpost's workers walk back to the Hold, and an expedition turns for home at its next beat. Nobody starves. *Biscuit is free; carrying it isn't.*
-- **Food as an export:** every hull's BoM has a **Provisions** line ([§10.1](#101-bill-of-materials)), so food also builds ships. That, plus the capped well-kept House bonus ([§4.3](#43-renown--the-outfit-new)), is the only way food reaches Renown.
+- **Food as an export:** every hull's BoM has a **Provisions** line ([§10.1](#101-bill-of-materials)), so food also builds ships. That, plus the capped well-kept House bonus ([§4.3](#43-renown-changed)), is the only way food reaches Renown.
+
+### 5.8 The Retinue [NEW]
+> **Decided (2026-12-04):** skills persist in the people a House keeps. Keeping someone takes a **place** on the roll; bringing them out costs a **berth** in the hold and a **retainer's fee** in Renown that rises with skill. Kept skills **rust** a little each Night and come back at a catch-up rate. A death passes a **legacy** share on. All numbers are placeholders.
+
+The **Retinue†** is the House's long-term asset: the named settlers it keeps on retainer from one Chronicle to the next.
+
+**The roll.**
+- At the Night, every settler who **went home** on the last Convoy or **`SAILED`** as crew during the Chronicle can be put on the House's **Retinue roll**. `DIED` and `LEFT_TO_THE_NIGHT` settlers never can.
+- The roll has a fixed number of **places**, set by standing (lifetime Renown, in small capped steps) plus the *Long roll* charter right ([§4.3.4](#434-charter-rights-new)). Placeholder: 2 places at zero standing, rising to ~8. **A place costs nothing to hold**: places are the slots.
+- A settler on the roll keeps their **persona, journal, life marks and skills** (rusted, below), Chronicle after Chronicle, until the House drops them or they die.
+- **Nobody is dropped by absence (P3).** An unconfirmed roll carries over unchanged, and free places fill automatically with the eligible settlers who have the most skill. Dropping someone is always the player's choice.
+
+**Bringing a kept hand.**
+- A kept hand sails in the **Outfit** at Thaw, or is **sent for** mid-Chronicle by Council request ([§4.3.2](#432-two-spending-windows-new)). Either way they take a **berth** (hold space) and cost a **retainer's fee** in banked Renown.
+- **The fee rises with skill**, faster than skill pays: placeholder `fee = base + Σ over skills of g(level above origin baseline)`, with `g` convex. A master costs more than they give back, so a Retinue of masters is a luxury and a House chooses its specialists ([§4.3.5](#435-price-rules-diminishing-returns-new)).
+- A kept hand left at home stays on the roll and costs nothing that year.
+
+**Rust & catch-up.**
+- Each Night, every skill of every settler on the roll **rusts 2 levels** (placeholder), never below the origin baseline, keeping their progress into the level. *They come back out of practice* ([flavour §9](IronwoodWildsFlavour.md#9-chronicles-seasons-in-the-fiction)).
+- Each skill remembers its **peak** (the most XP it has ever had). Below peak, that skill earns XP at **×2** (catch-up, placeholder), so a working kept hand is back to form within the first real day or two of Thaw.
+- Rust comes every Night, whether or not the settler sailed, so a kept hand left at home for a year still slips.
+- *Why levels, not a share of XP:* a rust that takes a share of XP grows with the skill until a year's work only just covers it, a hard ceiling well short of Lv 99. A flat 2 levels keeps 99 reachable, slowly ([§6.1](#61-the-career-curve-new)).
+
+**Legacy.**
+- A settler who `DIED` or was `LEFT_TO_THE_NIGHT` leaves a **legacy**: a share (placeholder 30%, more with *Apprenticeship*, [§4.3.4](#434-charter-rights-new)) of their XP above the origin baseline in each skill.
+- The player grants the legacy to **one apprentice**: any settler on the current roster, or the next recruit. The apprentice gains that XP in each skill, never past the dead settler's own level.
+- A legacy not granted by the Night goes automatically to the roster settler with the most skill in the dead settler's best skill (P3).
+- The apprentice gains a **bond memory** life mark naming their master, and the journal says where the skill came from (*"I have her notes on the fen-skinks, and her knife"*).
+- So a veteran's death still hurts, because most of years of work is gone, but it never sends the House back to zero.
+
+**Returning hands.** A settler who went home or sailed but isn't on the roll can still be written for in a later Chronicle as a **returning hand** ([§4.3.3](#433-the-outfit)): the same persona, journal and life marks, with **skills reset to the origin baseline**, taking one of the charter's starting places. Continuity in the prose is free; skill costs a place and a fee.
+
+**Fairness.** Bots and the GA fitness function start with an empty roll ([§4.5](#45-the-hall-of-chronicles-scoreboard-new)). Places on the roll, berths in the hold and the skill-scaled fee are the brakes on compounding (P11).
 
 ---
 
 ## 6. Skills **[CHANGED]**
 
-Levels 1–99 on an exponential curve (pluggable `SkillFormulaStrategy`). XP is awarded **on batch completion only**. Higher levels unlock harder sources, shorten batches, and raise the bonus-yield permille.
+Levels 1–99 on an exponential curve (pluggable `SkillFormulaStrategy`). XP is awarded **on batch completion only**. Higher levels unlock harder sources, shorten batches, and raise the bonus-yield permille. **Skills carry across Chronicles** for settlers on the Retinue ([§5.8](#58-the-retinue-new)), so the curve is designed for a **career**, not one season ([§6.1](#61-the-career-curve-new)).
 
 | Category | Skills | Notes |
 | :--- | :--- | :--- |
@@ -290,6 +381,27 @@ Levels 1–99 on an exponential curve (pluggable `SkillFormulaStrategy`). XP is 
 | **Martial** | Vanguard (melee/shield), Ranging & Scouting, Command | Scouting drives City stealth and scouting objectives; Command expands party size and objective slots. Vanguard/Ranging also set a character's **crew value**. |
 
 **Slice 0 is unaffected:** its five skills (Woodcutting, Mining, Carpentry, Smithing, Vanguard) all survive.
+
+### 6.1 The career curve [NEW]
+> **Decided (2026-12-04), numbers placeholder:** the curve is designed backwards from the career of a kept hand ([workingQuestions A3](workingQuestions.md)) and is to be checked against the Sample Chronicle (E2).
+
+- **Shape:** each level costs ~6.5% more XP than the last (XP per level doubles about every 11 levels). XP per batch rises with source tier, so deeper work levels faster, but each level adds the same small benefit (e.g. `skillSpeedPermille`, −0.8% duration per level, [Commands §4](02-CommandsAndLazySimulation.md#4-two-phase-validation--fail-soft-queues)). **Returns diminish**: the XP for a level grows exponentially, and what it buys doesn't.
+- **Targets** for one settler working one skill steadily (repeat orders kept running through every check-in), with 2-level rust each Night and ×2 catch-up ([§5.8](#58-the-retinue-new)). They come from a toy model and are placeholders:
+
+| Milestone | Level | Reached |
+| :--- | :---: | :--- |
+| Young ironwood | 10 | First real day |
+| Old-growth ironwood | 35 | **~40% into the first Chronicle** (end of Spring), so a fresh House can still lay a keel of any class |
+| A first year's work | ~50 | End of the first Chronicle |
+| Heart ironwood | 60 | **Second Chronicle**: veteran content ([§7.3](#73-ironwood-grades)) |
+| Master | 75 | ~4th Chronicle |
+| — | 90 | ~10th Chronicle |
+| Top level | 99 | ~20th Chronicle (~1½ real years at 4-week Chronicles): a long tail |
+
+- **Heart ironwood is veteran content.** A fresh House can't fell it in its first year. It can still *find* a stand, and heart mainmasts reach the Yard from veteran Houses, so fresh Houses still share in Yard carracks (P9). See [§13](#13-open-mechanical-questions) Q19.
+- **The origin head start** (+2–4 levels, [§5.2](#52-persona-characterpersona)) matters most in a settler's first days. *House trade* ([§4.3.4](#434-charter-rights-new)) adds to it for recruits.
+- **Depth over breadth.** A settler can work any skill, but rust hits every skill each Night and catch-up only pays on the skill being worked, so a kept hand is usually good at one or two trades. Choosing which specialists to keep is the decision.
+
 
 ---
 
@@ -325,6 +437,8 @@ Ironwood is common across the forest; size and quality rise with depth.
 | **Young ironwood** | 0–1 | Lv. 10 | Plentiful | Tier II–III construction, boats, repairs. |
 | **Old-growth ironwood** | 2–3 | Lv. 35 | Common at depth | Tier IV builds; **galleys and cogs**. |
 | **Heart ironwood** | 4 | Lv. 60 | **≤2 stands per continent**: hard to *find*, but once a House has scouted a stand it can fell there without limit (claims are per House, [§4.4](#44-worlds-houses--what-is-shared-new)) | **Carrack** mainmasts (keels are old-growth, [§10.1](#101-bill-of-materials)); top Convoy multiplier; sighting one posts a public rumour. |
+
+Heart ironwood's Lv. 60 makes it **veteran content**: a kept hand's second year or later ([§6.1](#61-the-career-curve-new)).
 
 Ordinary softwoods (ash, hemlock, grey-pine) remain for early fuel and timber. Ironwood dulls tools: each batch costs extra tool durability, reduced by tool tier.
 
@@ -395,7 +509,9 @@ The beasts are warm-blooded, so there are no cold/warm activity windows. Instead
 
 ## 9. Household Tech Tree **[CHANGED]**
 
-Tech unlocks belong to the Household for the whole Chronicle (some Tier I nodes may be pre-bought as Council papers in the Outfit, [§4.3](#43-renown--the-outfit-new)).
+Tech unlocks belong to the Household for one Chronicle and are lost at the Night. Renown can unlock them early **[CHANGED]**:
+- **Council papers:** any node, at **any tier**, bought in the Outfit ([§4.3.3](#433-the-outfit)) or by Council request mid-Chronicle ([§4.3.2](#432-two-spending-windows-new)). A paper counts as the node researched. Its prerequisites must already be held (researched or papered), and its buildings still have to be built. Price and the standing needed rise steeply with tier (placeholders: Tier I cheap, Tier IV about a good year's Renown), and repeats get dearer ([§4.3.5](#435-price-rules-diminishing-returns-new)).
+- **Records office** (a charter right, [§4.3.4](#434-charter-rights-new)): nodes the House researched in an earlier Chronicle research faster.
 
 **Build for the year.** Every Hold is gone after the Night, so there are **no masonry fortifications**: no curtain walls, no gatehouses, no keeps. Stone is used only for hearths, kilns, forges, footings and cellars. Walls top out at an ironwood stockade. Shelter goes **tents → timber hall → ironwood longhall**.
 
@@ -404,7 +520,7 @@ Tech unlocks belong to the Household for the whole Chronicle (some Tier I nodes 
 3. **Tier III — Iron & Crucible:** **Stone Footings** (building `Condition` resists raid damage and fire), **Timber Gate & Fighting Platform**, Blast Furnace & Steel, Crossbows, Apothecary Poultices, Deep-Shaft Shoring, **Ropewalk**, **Feathered-Hide Armour**, **Large Pens & Hatchery**, **Boat Shed (barge)**, **Saltpetre Works**.
 4. **Tier IV — Ironwood & Salvage:** Seasoned Ironwood Beams (rot- and fire-proof), **Ironwood Stockade** (replaces the palisade; won't burn and shrugs off shot, but costs young ironwood that could have gone home, unless it is stripped in the Dusk, [§12.1](#121-rings)), **Ironwood Longhall**, **Old-Steel Plate** (refashioned City cookware), **Mossback-Plate**, **Great Pens**.
 
-**Removed [CHANGED]:** Dressed-Stone Curtain Wall, stone Gatehouse and Stone Keep (build-for-the-year rule). **Slipway** and **Great Slipway** are no longer Tech nodes. Each is built from a Renown-bought **Outfit kit** ([§4.3](#43-renown--the-outfit-new)), or from a House ship's shipwright's loft ([§10.7](#107-the-house-ship-stretch-new)).
+**Removed [CHANGED]:** Dressed-Stone Curtain Wall, stone Gatehouse and Stone Keep (build-for-the-year rule). **Slipway** and **Great Slipway** are no longer Tech nodes. Each is built from a Renown-bought **Outfit kit** ([§4.3](#43-renown-changed)), or from a House ship's shipwright's loft ([§10.7](#107-the-house-ship-stretch-new)).
 
 **Steward Habits [NEW]**, a research chain unlocked by **observations**. Each City delve report that records a Steward ignoring a beast, following a fixed route, and so on adds observation points; Lore research converts them into nodes:
 - **I — "They Keep to Paths":** Stewards patrol fixed routes, giving a stealth bonus on mapped streets.
@@ -434,7 +550,7 @@ Every hull class has a **Bill of Materials** (BoM) made of **lines**:
 | **Minimum slip time** **[NEW]** (fitting-out included) | 1 season | 2 seasons | 3 seasons |
 | **Keel cutoff** **[NEW]** | end of Autumn | end of Summer | end of Spring |
 
-Crew value scales with relevant skills, so trained marines are worth more than fresh recruits. **Arbitrage guard:** the value of an untrained recruit berthed as crew must stay below the recruit's Favor cost.
+Crew value scales with relevant skills, so trained marines are worth more than fresh recruits. A kept veteran who sails as crew can be kept again at the Night (`SAILED`, [§5.5](#55-leaving-the-roster-changed)), so berthing them costs the rest of that Chronicle, not their career. **Arbitrage guard:** the value of an untrained recruit berthed as crew must stay below the recruit's Favor cost.
 
 **Crew is free by the Dusk, on purpose [NEW].** Everyone goes home on the last Convoy anyway, so crewing a hull that launches in the Dusk costs a House nothing it wasn't going to lose. That's intended: *the last galley out, crewed by everyone who could hold an oar.* Characters who sail as crew leave the roster as `SAILED`, so they don't count against the homecoming bonus ([§4.2](#42-the-dusk--the-night-new)).
 
@@ -455,7 +571,7 @@ Crew value scales with relevant skills, so trained marines are worth more than f
 - **Launch:** when every line is filled and the slip time has passed, the hull launches after a short fitting-out delay. Each contributing House gets Favor and Renown in proportion to its share, plus a completion bonus to whichever House filled the final line. A public Chronicle `LAUNCH` entry names the hull and lists the muster roll and contributing Houses.
 
 ### 10.3 Solo builds (challenge)
-- **The slipway comes from Renown [CHANGED].** A House must arrive with a **Slipway kit** (galley, cog) or a **Great Slipway kit** (carrack) in its Outfit ([§4.3](#43-renown--the-outfit-new)), or own a House ship with a shipwright's loft ([§10.7](#107-the-house-ship-stretch-new)). It then builds the Slipway in its Bailey and may **declare a solo build** of a hull class. Shipwrighting still needs high Carpentry. The build uses the same BoM, crew included, and only that House can contribute.
+- **The slipway comes from Renown [CHANGED].** A House needs a **Slipway kit** (galley, cog) or a **Great Slipway kit** (carrack), brought in its Outfit or sent for by Council request ([§4.3](#43-renown-changed)), or must own a House ship with a shipwright's loft ([§10.7](#107-the-house-ship-stretch-new)). It then builds the Slipway in its Bailey and may **declare a solo build** of a hull class. Shipwrighting still needs high Carpentry. The build uses the same BoM, crew included, and only that House can contribute.
 - **All or nothing:** a launch pays a **premium** over an equivalent Yard share (Favor + substantially more Renown) and posts a `LAUNCH — built alone` Chronicle entry and a Hall of Chronicles record. **Failure pays nothing**, and committed materials are lost.
 - **One hull on the ways [NEW].** A Slipway (galleys, cogs) or Great Slipway (any class) holds **one solo hull at a time**. The expert line is two hulls in one Day: a galley laid early in Thaw and launched by the end of Spring, then a carrack keel laid on the freed ways before the Spring cutoff.
   - *Proposal:* until its keel is laid, a declared solo hull can be struck from the ways to free them; goods already committed to it are lost.
@@ -476,10 +592,11 @@ The Rival's launch count (paced by its Myth Flag) is shown publicly next to the 
 
 ### 10.6 Roster growth
 - **Recruits:** spend Favor to receive a fresh character on the next Convoy. Replacements up to charter size (`3–4`) are cheap, so an expedition wipe is never a death spiral. Expansion slots scale up in cost and need Beds. Cap: Beds + Favor tier, up to 12–20.
+- **Kept hands [NEW]:** Retinue settlers left at home at Thaw can be sent for mid-Chronicle with Renown (a Council request, [§4.3.2](#432-two-spending-windows-new)). They arrive on the next Convoy and need a bed. Favor never buys a kept hand, and Renown never buys a fresh recruit.
 - **Lineage / births:** post-slice expansion.
 
 ### 10.7 The House ship (stretch) [NEW]
-The one thing that legitimately survives the Night: it sails home before the Night falls and comes back at Thaw. The Wilds still reset completely.
+The one **built** thing that survives the Night (the Retinue and charter rights are the others that carry over, [§4.3.6](#436-what-carries-over)): it sails home before the Night falls and comes back at Thaw. The Wilds still reset completely.
 - **What it is:** a large merchant round-ship (working name **great cog†**, or *holk*, the period word, though modern readers hear "hulk" as a wreck). It is a **merchantman class**, not a warship, with its own BoM and a slip time of ~2 seasons.
 - **How you get one:** a House's **first solo merchantman launch** gives it a House ship instead of a Yard credit. That launch pays Renown but no Favor, because the hull stays with the House. It goes on the Fleet List like any solo hull.
 - **What it does at Thaw:** it anchors off the House's coast in band 0. It **can't go upriver**.
@@ -492,7 +609,7 @@ The one thing that legitimately survives the Night: it sails home before the Nig
   - **Deep hold**: extra Convoy capacity for staged consignments.
 - **Guardrails:**
   - Fittings **save time and add convenience** but never multiply yields or Favor rates.
-  - The crew are **Homeland sailors (NPCs)**, not characters, so P4 and the character reset are untouched.
+  - The crew are **Homeland sailors (NPCs)**, not characters, so the Retinue rules ([§5.8](#58-the-retinue-new)) are untouched.
   - The arbitrage guard applies: no fitting turns Renown into Favor faster than playing.
   - Bots are benchmarked without a House ship.
 - **Never at risk:** raids can't touch it and it is never lost. It is a long-term trophy, not a stake.
@@ -659,11 +776,10 @@ An **outpost** is a **claimed Site with a camp on it**: the Hold's reach into th
 ## 13. Open Mechanical Questions
 
 **Parked:**
-- Renown: name, earning formula, Outfit catalogue costs, hold-space sizes and lifetime-Renown hold growth ([§4.3](#43-renown--the-outfit-new)).
+- Renown: name, earning formula, Outfit catalogue costs, hold-space sizes, lifetime-Renown growth of the hold and the Retinue roll, the Council-request premium, charter-right tiers and prices, and the retainer's fee formula ([§4.3](#43-renown-changed), [§5.8](#58-the-retinue-new)).
 - **Late joiners and rolling Chronicles:** whether a new Chronicle starts every week (which mostly removes the late-joiner problem), and whether a late House gets any catch-up ([§4.4](#44-worlds-houses--what-is-shared-new)).
 - **Several worlds per Chronicle**, choosing a harder stretch of coast with Renown, and several Landings to choose a Hold site from (stretches, [§4.4](#44-worlds-houses--what-is-shared-new)).
 - **Production chains** (fibre for cordage and sailcloth, pitch, tallow; the goods catalogue with refine edges): done last, once everything else is settled.
-- **Skill retention through Renown:** whether a returning hand can keep (or have *practised*) some skill over the Night, bought with Renown. Decided with A3, the skill curve against season length ([§4.3](#43-renown--the-outfit-new)).
 
 1. **Solo build failure:** do characters berthed on a failed solo hull return to the roster (current proposal), and can raiders damage a hull on the slipway?
 2. *(Resolved 2026-11-30: discovery gives a public credit and the procgen name stands; naming rights are a stretch goal, constrained builder only, never free text. [§11.5](#115-first-discovery-credit-changed).)*
@@ -672,16 +788,23 @@ An **outpost** is a **claimed Site with a camp on it**: the Hold's reach into th
 5. **Rivers vs. Slice 0:** Slice 0's `3×3` region ring has no boats. Do river edges and channel states enter in Phase 1, or later? **Outposts come after rivers either way** (decided 2026-11).
 6. **Calendar granularity:** is 1 real day ≈ 1 Wilds week right? It sets the channel re-roll cadence, the Convoy period and slip times in real hours ([§4.1](#41-the-wilds-year-new)).
 7. **Unfinished Yard hulls at the Night:** broken up with nothing paid (current proposal), or partial Renown to contributors? The keel-laying cutoff should make this rare.
-8. *(Resolved 2026-11-30: option (b), returning hands: same persona, journal and life marks, skills reset to the origin baseline. Whether Renown can keep some skill over the Night is parked with A3 pacing. [§4.3](#43-renown--the-outfit-new).)*
+8. *(Resolved 2026-11-30, extended 2026-12-04: returning hands keep their persona, journal and life marks with skills reset; settlers kept on the **Retinue** also keep their skills, rusted. [§5.8](#58-the-retinue-new).)*
 9. *(Resolved 2026-11: outposts strike and expeditions are recalled automatically; Left to the Night only by a confirmed late muster, [§4.2](#42-the-dusk--the-night-new).)*
 10. **House ship:** name (great cog / holk / nef), fitting catalogue, and whether a House can ever own more than one.
 11. **Heart-ironwood seasoning:** adopt the seasoning delay on the carrack mainmast line ([§10.1](#101-bill-of-materials)) or keep slip time as the only clock?
 12. **Outpost numbers:** Notice rates and thresholds, `outpostStockCap`, Notice decay while unmanned, and whether a House has a hard cap on outposts or only the roster limit.
 13. **The Table numbers:** tier bonuses, ration cost per character per day, and the well-kept House Renown cap ([§5.7](#57-food--the-table-new)).
 14. **Repeat-order cap:** is 36 h right against the real check-in cadence? Should a House get an idle-alert digest rather than one alert per character?
-15. **Beast numbers:** incubation, growth, training, clutch and plucking timings ([§8.4](#84-beast-timelines-new)); whether beast **grade** and inheritance are worth the complexity; whether the Hatchery (Tier III) arrives early enough for strider and shellback eggs to be useful by the halfway point. Options: a lower-tier hatchery (e.g. a Tier II brooding shed for medium eggs, the Tier III Hatchery for mossbacks), a **hatchery fitting** on the House ship ([§10.7](#107-the-house-ship-stretch-new)), or a Renown-bought **Outfit** item. Decide with A3 pacing.
+15. **Beast numbers:** incubation, growth, training, clutch and plucking timings ([§8.4](#84-beast-timelines-new)); whether beast **grade** and inheritance are worth the complexity; whether the Hatchery (Tier III) arrives early enough for strider and shellback eggs to be useful by the halfway point. Options: a lower-tier hatchery (e.g. a Tier II brooding shed for medium eggs, the Tier III Hatchery for mossbacks), a **hatchery fitting** on the House ship ([§10.7](#107-the-house-ship-stretch-new)), or a Renown-bought **Outfit** item or Council request ([§4.3.2](#432-two-spending-windows-new)). Decide with the Sample Chronicle (workingQuestions E2).
 16. **Scoreboard categories:** which category boards ship first, and how Yard shares are weighed for the Ships board ([§4.5](#45-the-hall-of-chronicles-scoreboard-new)).
+17. **Scoreboard by standing:** show the main ranking in bands of lifetime Renown (proposal), and if so how many bands and where the lines fall? Or one overall ranking only ([§4.5](#45-the-hall-of-chronicles-scoreboard-new))?
+18. **Renown payback:** how long a purchase should take to earn back its price, and how fast that should lengthen as a House buys more ([§4.3.5](#435-price-rules-diminishing-returns-new)). Check with the Sample Chronicle (workingQuestions E2).
+19. **Heart ironwood as veteran content:** keep Lv. 60 (a kept hand's second year), or open it to fresh Houses some other way, e.g. a legacy or an Outfit item ([§6.1](#61-the-career-curve-new))?
+20. **Rust & catch-up numbers:** 2 levels a Night and ×2 XP back to peak come from a toy model. Should rust hit every skill, or only skills the settler didn't work that year ([§5.8](#58-the-retinue-new))?
+21. **Legacy numbers:** the share (30% placeholder), whether it splits across skills or goes to the best skill only, and whether `LEFT_TO_THE_NIGHT` leaves one ([§5.8](#58-the-retinue-new)).
 
 **Decided (2026-11):** ironwood grades; feathered warm-blooded beasts (no torpor); indestructible, escalating Stewards; one City, outskirts in band 2; zero-control objective expeditions everywhere, scouting first; per-House lingering alert; solo builds all-or-nothing with a deadline at the Night; Rival race is bragging rights only; no free-form map notes; **a Chronicle is one Day (Thaw–the Dusk) ending at a fixed, published Night**; **Holds are built for the year (no masonry fortifications)**; **Renown is banked and spent on the Outfit, capped by hold space**; **solo builds need a Renown-bought slipway kit**; **solo hulls go on a permanent Fleet List**; **the House ship is the one thing that survives the Night (stretch)**; **outposts are claimed Sites with escalating Notice, raided non-lethally, and arrive after rivers**; **food is a House-level, bonus-only Table with ship's biscuit as an unlimited floor at the Hold; running out of rations away from home sends people home**; **every repeat order has a stop condition or stops after 36 h**; **five seasons (Thaw, Spring, Summer, Autumn, the Dusk) and no Winter**; **the keel is laid when the Keel line is filled, with per-class keel cutoffs; keels are old-growth, only the carrack mainmast is heart ironwood**; **one solo hull on a slipway at a time; no slipway limit at the Yard**; **outposts strike and expeditions are recalled for the last Convoy automatically**; **ironwood structures can be stripped for export**; **wild dens empty through the Dusk**; **the Rival in the City is traces only**; **the homecoming bonus stays, flat and near-universal, as a kindness to Houses that had a poor year**.
+
+**Decided (2026-12-04):** **Renown is spent during a Chronicle (Council requests: delivered on the next Convoy, at a premium, from the same hold allowance as the Outfit) and in the Night (the Retinue, the Outfit, charter rights, House ship fittings)**; **three Renown ledgers: banked, lifetime (standing), this Chronicle (scoreboard)**; **Favor buys recruits, Renown buys standing, and neither buys the other**; **skills persist in people: the Retinue roll keeps named settlers with their skills; places on the roll come from standing, and bringing a kept hand costs a berth plus a retainer's fee that rises with skill**; **kept skills rust 2 levels a Night and come back at ×2 XP up to their peak (placeholders)**; **a death passes a legacy share of XP to one apprentice**; **Forerunners give a pre-done state at Thaw and never discovery credit**; **Council papers can buy any Tech tier**; **charter rights are few, tiered, capped, and never multiply yields or rates**; **the skill curve is designed for a career: Lv. 60 in a kept hand's second year, 99 a long tail**; **P4 rewritten, P11 added**.
 
 **Decided (2026-11-30):** **one world per Chronicle for now, one stretch of coast, every player's House in it; several worlds later**; **one shared map with per-House knowledge; Sites are shared to find but claimed and worked per House, so nothing is contended (heart ironwood is scarce to find, unlimited once found)**; **the first discoverer gets a public credit, not naming rights (naming rights are a stretch, constrained builder only)**; **beasts breed from scratch each Chronicle and grow fast: a Thaw clutch is useful by the halfway point; beasts can die on expeditions and need training**; **the scoreboard ranks Renown earned this Chronicle, with category boards; it is also the GA fitness function**; **late joiners start at Thaw-state; leavers just stop**; **the fog rule: no seed, stream output or precomputed outcome is readable before the game reveals it**; **crew is free in the Dusk, on purpose**; **production chains are done last**; **every Hold is at the main Landing, in its own instance (several Landings are a stretch)**; **hull names are generated with no player choice; in the fiction the House's people name her**; **returning hands: a settler who went home or sailed can be re-hired with the same persona, journal and life marks, skills reset**; **the beasts winter in the City and those who stayed were tidied away (Hidden); the rare Night page is the one Stated trace**; **players are expected to decode the City: each true building type has its own salvage and Steward-presence profile, and scouts see only part of a building's features**; **First Folk signs are glyph sheets, a cipher players may crack, shown only as shape names**; **House names come from a constrained builder; honours on a House's arms are cosmetic rewards for Hall of Chronicles deeds**; **faith, oaths, law, name grammar, dates and the recurring NPC cast are in the flavour bible (§2.1–2.3, §4.5, §5.1, §7.6–7.7, §10.1–10.2)**.
